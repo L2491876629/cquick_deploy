@@ -98,6 +98,17 @@ def _cmd_sim(args: argparse.Namespace) -> int:
     if args.interactive:
         source = InteractiveSource(initial=cmd)
         label0 = label0 + "-interactive"
+    if args.joystick:
+        from .source import JoystickSource
+
+        env = dep.envelope
+        source = JoystickSource(
+            vx_max=max(abs(env["vx"][0]), abs(env["vx"][1])),
+            vy_max=max(abs(env["vy"][0]), abs(env["vy"][1])),
+            wz_max=max(abs(env["wz"][0]), abs(env["wz"][1])),
+            deadzone=float(args.joy_deadzone),
+        )
+        label0 = "joystick"
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     label = args.label or label0
@@ -112,7 +123,7 @@ def _cmd_sim(args: argparse.Namespace) -> int:
         video = run_dir / "video.mp4"
 
     pace = args.pace
-    if args.interactive and not args.viewer:
+    if (args.interactive or args.joystick) and not args.viewer:
         pace = "realtime"
 
     try:
@@ -214,6 +225,8 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--viewer", action="store_true", help="开实时窗口（MuJoCo）")
     sm.add_argument("--pace", choices=("fast", "realtime"), default="fast", help="headless 下 全速(fast)/按墙钟实时(realtime)")
     sm.add_argument("--interactive", action="store_true", help='交互终端：敲 "1.2 0 0" 回车生效（自动 realtime）')
+    sm.add_argument("--joystick", action="store_true", help="手柄（pygame，需 uv sync --extra joystick）：左摇杆前后/左右、右摇杆横转向、A=归零；自动 realtime")
+    sm.add_argument("--joy-deadzone", type=float, default=0.1)
     sm.add_argument("--video", nargs="?", const="auto", default="auto", help="录像路径；缺省 auto（存 run_dir/video.mp4）；给了路径就存那里")
     sm.add_argument("--no-video", action="store_true", help="不录像")
     sm.add_argument("--render-every", type=int, default=2, help="每 N 个控制拍渲一帧（2 -> 25fps）")

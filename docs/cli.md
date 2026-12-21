@@ -80,6 +80,7 @@ cqd sim <部署名> [--cmd "1.2,0,0"] [--timeline FILE] [--duration 10]
 | `--viewer` | MuJoCo 实时窗口（Windows 原生流畅） |
 | `--pace fast|realtime` | headless：全速（默认）或按墙钟 50 Hz |
 | `--interactive` | stdin 交互：`vx vy wz` 回车生效；`stop` 归零；`q` 退出；`?` 帮助；自动 realtime |
+| `--joystick` | 手柄（pygame，需 `uv sync --extra joystick`）：左摇杆竖→vx、横→vy、右摇杆横→wz、A=归零；自动 realtime；`--joy-deadzone 0.1` |
 | `--video [PATH]` / `--no-video` | 默认存 `run_dir/video.mp4`（带录像 ≈14 拍/秒）；`--no-video` ≈220–330 拍/秒 |
 | `--label` / `--run-dir` | run 目录标签 / 直接指定 |
 

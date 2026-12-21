@@ -15,7 +15,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "imageio", "imageio-ffmpeg", "matplotlib"]
+dev = ["pytest", "imageio", "imageio-ffmpeg", "matplotlib", "pygame"]
+joystick = ["pygame"]
 
 [project.scripts]
 cqd = "cquick_deploy.cli:main"

@@ -17,6 +17,22 @@ uv sync --extra dev            # 建 .venv，装 numpy/mujoco/onnxruntime/scipy/
 git submodule update --init --recursive    # 首次 clone 后拉上游（钉 commit）
 ```
 
+## 一套壳，两个后端（sim2sim / sim2real 共用同一份逻辑）
+
+| 层 | 文件 | sim | real |
+|---|---|---|---|
+| 部署加载（契约/映射/gains/资产） | `runtime.load_deployment` | ✅ 同一份 | ✅ 同一份 |
+| 控制器配置（RobotCfg/PolicyCfg/VelocityCommandCfg/prepare_state/PD/限幅） | `runtime.build_controller_cfg` | ✅ 同一份 | ✅ 同一份 |
+| 策略（obs 组装 → ONNX → 22 目标） | `policy.AmpPolicy` | ✅ 同一个类 | ✅ 同一个类 |
+| 观测语义（10 帧/首帧铺满/prev_action/scale） | `obs.ObsBuilder` | ✅ | ✅ |
+| 守卫（包络钳制、倾角 35°/60°） | `guard.Guard`（在 policy 里） | ✅ | ✅ |
+| 日志（50 Hz 分块 npz + manifest + end） | `journal.Journal` | ✅ | ✅ |
+| 复盘（分段稳态/τ 峰/倾角/滑移） | `review.write_summary` | ✅ | ✅ |
+| **仅后端不同**：物理/通信循环 | `sim.py`（`MujocoController` 子类：mj_step） / `real.py`（`BoosterRobotPortal` 子类：/low_state → /joint_ctrl） | 后端 A | 后端 B |
+| 指令源 | `source.py`（固定/时间线/交互/手柄；sim） / 上游 `RemoteControlService`（真机手柄/键盘） | sim 侧 | 真机侧 |
+
+⇒ 同一套部署文件夹 + 同一个策略对象 + 同一套守卫/日志/复盘：sim 里过的策略就是上真机的策略；sim 的 journal 与真机的 journal 字段同构、复盘同函数（真机没有 `root_pos/lin_vel_b`，按缺省列跳过）。
+
 ## 命令（`cqd`，在仓库根下敲）
 
 ```text

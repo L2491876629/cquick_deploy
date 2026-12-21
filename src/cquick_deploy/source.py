@@ -75,6 +75,73 @@ class TimelineSource(CommandSource):
         return "timeline(" + ", ".join(f"t={t:.2f}->{tuple(round(float(x), 3) for x in c)}" for t, c in zip(self._t, self._c)) + ")"
 
 
+class JoystickSource(CommandSource):
+    """手柄（pygame，跨平台）：左摇杆竖轴 → vx、横轴 → vy；右摇杆横轴 → wz；A 键 → 归零。
+
+    需要 `uv sync --extra joystick`（pygame）。没有手柄时初始化直接报错，改用 --interactive。
+    轴序默认与上游 evdev 约定一致（x_axis=左竖、y_axis=左横、yaw_axis=右横），取负号同上游 _scale。
+    """
+
+    def __init__(self, *, vx_max: float, vy_max: float, wz_max: float, deadzone: float = 0.1, device_index: int = 0) -> None:
+        import os
+
+        os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+        try:
+            import pygame
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError("--joystick 需要 pygame：`uv sync --extra joystick`（或 uv add pygame）") from e
+        self._pygame = pygame
+        pygame.init()
+        pygame.joystick.init()
+        if pygame.joystick.get_count() == 0:
+            raise RuntimeError("--joystick：没发现手柄（枚举 0 个）。插上手柄重试，或改用 --interactive（终端敲命令）")
+        self.joy = pygame.joystick.Joystick(device_index)
+        self.joy.init()
+        self.vx_max, self.vy_max, self.wz_max = float(vx_max), float(vy_max), float(wz_max)
+        self.deadzone = float(deadzone)
+        self._cmd = np.zeros(3, dtype=np.float32)
+        self._zero_pressed = False
+        self._quit = False
+        print(f"[joystick] {self.joy.get_name()}（左摇杆=前后/左右，右摇杆横=转向，A=归零，Ctrl+C 退出）")
+
+    @staticmethod
+    def map_axes(axes: list[float], *, vx_max: float, vy_max: float, wz_max: float, deadzone: float = 0.1) -> np.ndarray:
+        """把摇杆轴值（[-1,1]）映射成 (vx, vy, wz)；带死区、取负号（pygame 上=负）。"""
+        def dz(x: float) -> float:
+            return 0.0 if abs(x) < deadzone else float(x)
+
+        vx = -dz(axes[1]) * vx_max if len(axes) > 1 else 0.0
+        vy = -dz(axes[0]) * vy_max if len(axes) > 0 else 0.0
+        yaw_raw = axes[3] if len(axes) > 3 else (axes[2] if len(axes) > 2 else 0.0)
+        wz = -dz(yaw_raw) * wz_max
+        return np.array([vx, vy, wz], dtype=np.float32)
+
+    @property
+    def quit_requested(self) -> bool:
+        return self._quit
+
+    def at(self, t_s: float) -> np.ndarray:
+        pg = self._pygame
+        for e in pg.event.get():
+            if e.type == pg.QUIT:
+                self._quit = True
+            elif e.type == pg.JOYBUTTONDOWN and e.button == 0:  # A
+                self._cmd = np.zeros(3, dtype=np.float32)
+                print("[joystick] A -> stop")
+        axes = [float(self.joy.get_axis(i)) for i in range(self.joy.get_numaxes())]
+        self._cmd = self.map_axes(axes, vx_max=self.vx_max, vy_max=self.vy_max, wz_max=self.wz_max, deadzone=self.deadzone)
+        return self._cmd.copy()
+
+    def describe(self) -> str:
+        return f"joystick({self.joy.get_name()})"
+
+    def close(self) -> None:
+        try:
+            self._pygame.joystick.quit()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 class InteractiveSource(CommandSource):
     """终端逐行输入（跨平台）。初始指令可给；线程阻塞在 stdin，主循环 50 Hz 不受阻。"""
 
