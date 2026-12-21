@@ -85,6 +85,13 @@ cqd sim <部署名> [--cmd "1.2,0,0"] [--timeline FILE] [--duration 10]
 
 run 目录：`deployments/<名>/runs/<时间>_sim_<标签>/`，含 `manifest.json`、`journal_*.npz`（50 Hz，500 拍/块）、`end.json`、`summary.json/csv/png`、`video.mp4`。
 
+**一键跑完整闸 C**（12 例：站/1.2/2.5/2.75/横移/倒走/转向/组合/停启，约 20 s，无视频）：
+
+```bash
+uv run python tools/gate_c.py amp-b5500-20261221            # 加 --quick 冒烟 / --video 录像
+```
+输出一张 markdown 表并写到 `deployments/<名>/runs/gate_c_<时间>.md`；有摔倒退出码 2。
+
 ## review
 
 ```bash
