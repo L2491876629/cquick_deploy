@@ -1,0 +1,1169 @@
+{
+  "schema": "cquick-mjlab/run-summary-v1",
+  "written_at": "2026-12-21T11:20:54+08:00",
+  "task_id": "Mjlab-AmpWalk-Flat-Booster-K1",
+  "package_version": "0.3.2",
+  "code": {
+    "commit": "0f6d20f2bb5eee3604102a69ff249723e2c35f4a",
+    "dirty": true,
+    "dirty_files": 9,
+    "branch": "main"
+  },
+  "host": {
+    "hostname": "LAPTOP-HTOKR9UV",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.13.17",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "gpu_mem_gb": 8.5
+  },
+  "env": {
+    "sim": {
+      "nconmax": 50,
+      "njmax": 300,
+      "contact_sensor_maxmatch": 64,
+      "broadphase": null,
+      "nan_guard": {
+        "enabled": false,
+        "buffer_size": 100,
+        "output_dir": "/tmp/mjlab/nan_dumps",
+        "max_envs_to_dump": 5
+      },
+      "mujoco": {
+        "timestep": 0.005,
+        "integrator": "implicitfast",
+        "impratio": 1.0,
+        "cone": "pyramidal",
+        "jacobian": "auto",
+        "solver": "newton",
+        "iterations": 10,
+        "tolerance": 1e-08,
+        "ls_iterations": 20,
+        "ls_tolerance": 0.01,
+        "ccd_iterations": 60,
+        "gravity": [
+          0.0,
+          0.0,
+          -9.81
+        ],
+        "disableflags": [],
+        "enableflags": []
+      },
+      "decimation": 4,
+      "step_dt": 0.02,
+      "episode_length_s": 20.0,
+      "terrain_type": "plane"
+    }
+  },
+  "robot": {
+    "joint_names": [
+      "Left_Shoulder_Pitch",
+      "Left_Shoulder_Roll",
+      "Left_Elbow_Pitch",
+      "Left_Elbow_Yaw",
+      "Right_Shoulder_Pitch",
+      "Right_Shoulder_Roll",
+      "Right_Elbow_Pitch",
+      "Right_Elbow_Yaw",
+      "Left_Hip_Pitch",
+      "Left_Hip_Roll",
+      "Left_Hip_Yaw",
+      "Left_Knee_Pitch",
+      "Left_Ankle_Pitch",
+      "Left_Ankle_Roll",
+      "Right_Hip_Pitch",
+      "Right_Hip_Roll",
+      "Right_Hip_Yaw",
+      "Right_Knee_Pitch",
+      "Right_Ankle_Pitch",
+      "Right_Ankle_Roll"
+    ],
+    "default_joint_pos": [
+      0.0,
+      -1.399999976158142,
+      0.0,
+      -0.4000000059604645,
+      0.0,
+      1.399999976158142,
+      0.0,
+      0.4000000059604645,
+      -0.4000000059604645,
+      0.0,
+      0.0,
+      0.800000011920929,
+      -0.4000000059604645,
+      0.0,
+      -0.4000000059604645,
+      0.0,
+      0.0,
+      0.800000011920929,
+      -0.4000000059604645,
+      0.0
+    ],
+    "joint_pos_limits": [
+      [
+        -2.950000047683716,
+        1.2000000476837158
+      ],
+      [
+        -1.7400000095367432,
+        1.5700000524520874
+      ],
+      [
+        -1.899999976158142,
+        1.899999976158142
+      ],
+      [
+        -2.25,
+        0.7799999713897705
+      ],
+      [
+        -2.950000047683716,
+        1.2000000476837158
+      ],
+      [
+        -1.5700000524520874,
+        1.7400000095367432
+      ],
+      [
+        -1.899999976158142,
+        1.899999976158142
+      ],
+      [
+        -0.7799999713897705,
+        2.25
+      ],
+      [
+        -3.0,
+        2.2100000381469727
+      ],
+      [
+        -0.3799999952316284,
+        1.5700000524520874
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.3499999046325684
+      ],
+      [
+        -0.8700000047683716,
+        0.3449999988079071
+      ],
+      [
+        -0.3449999988079071,
+        0.3449999988079071
+      ],
+      [
+        -3.0,
+        2.2100000381469727
+      ],
+      [
+        -1.5700000524520874,
+        0.3799999952316284
+      ],
+      [
+        -1.0,
+        1.0
+      ],
+      [
+        0.0,
+        2.3499999046325684
+      ],
+      [
+        -0.8700000047683716,
+        0.3449999988079071
+      ],
+      [
+        -0.3449999988079071,
+        0.3449999988079071
+      ]
+    ],
+    "default_joint_vel": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "actuators": [
+      {
+        "target": [
+          ".*_Knee_Pitch"
+        ],
+        "stiffness_kp": 80.0,
+        "damping_kd": 4.0,
+        "effort_limit_Nm": 112.0,
+        "armature": 0.095625,
+        "delay_lag": [
+          2,
+          8
+        ],
+        "delay_hold_prob": 0.3,
+        "velocity_limit": 12.57,
+        "knee_point_velocity": 2.09
+      },
+      {
+        "target": [
+          ".*_Hip_Yaw"
+        ],
+        "stiffness_kp": 80.0,
+        "damping_kd": 4.0,
+        "effort_limit_Nm": 38.3,
+        "armature": 0.0282528,
+        "delay_lag": [
+          2,
+          8
+        ],
+        "delay_hold_prob": 0.3,
+        "velocity_limit": 17.59,
+        "knee_point_velocity": 7.85
+      },
+      {
+        "target": [
+          ".*_Ankle_.*"
+        ],
+        "stiffness_kp": 50.0,
+        "damping_kd": 2.0,
+        "effort_limit_Nm": 38.3,
+        "armature": 0.0565056,
+        "delay_lag": [
+          2,
+          8
+        ],
+        "delay_hold_prob": 0.3,
+        "velocity_limit": 17.59,
+        "knee_point_velocity": 7.85
+      },
+      {
+        "target": [
+          ".*_Hip_Pitch"
+        ],
+        "stiffness_kp": 80.0,
+        "damping_kd": 4.0,
+        "effort_limit_Nm": 68.0,
+        "armature": 0.0478125,
+        "delay_lag": [
+          2,
+          8
+        ],
+        "delay_hold_prob": 0.3,
+        "velocity_limit": 14.66,
+        "knee_point_velocity": 1.88
+      },
+      {
+        "target": [
+          ".*_Hip_Roll"
+        ],
+        "stiffness_kp": 80.0,
+        "damping_kd": 4.0,
+        "effort_limit_Nm": 76.0,
+        "armature": 0.0339552,
+        "delay_lag": [
+          2,
+          8
+        ],
+        "delay_hold_prob": 0.3,
+        "velocity_limit": 12.57,
+        "knee_point_velocity": 2.62
+      },
+      {
+        "target": [
+          ".*_Shoulder_.*",
+          ".*_Elbow_.*"
+        ],
+        "stiffness_kp": 10.0,
+        "damping_kd": 1.0,
+        "effort_limit_Nm": 14.0,
+        "armature": 0.001,
+        "delay_lag": [
+          2,
+          8
+        ],
+        "delay_hold_prob": 0.3,
+        "velocity_limit": 33.51,
+        "knee_point_velocity": 5.24
+      }
+    ],
+    "soft_joint_pos_limit_factor": 0.9
+  },
+  "ball": {
+    "nominal": {
+      "size": 4,
+      "radius_m": 0.103224,
+      "mass_kg": 0.37001500000000004,
+      "friction_slide_torsion_roll": [
+        0.5,
+        0.002,
+        0.010322399999999999
+      ],
+      "rolling_resistance_Cr": 0.06
+    }
+  },
+  "task": {
+    "actions": {
+      "joint_pos": {
+        "type": "JointPositionActionCfg",
+        "params": {},
+        "config": {
+          "entity_name": "robot",
+          "clip": null,
+          "transmission_type": "joint",
+          "actuator_names": [
+            ".*"
+          ],
+          "scale": {
+            ".*_Knee_Pitch": 0.35,
+            ".*_Hip_Yaw": 0.11968749999999999,
+            ".*_Ankle_.*": 0.19149999999999998,
+            ".*_Hip_Pitch": 0.2125,
+            ".*_Hip_Roll": 0.2375,
+            ".*_Shoulder_.*": 0.35,
+            ".*_Elbow_.*": 0.35
+          },
+          "offset": 0.0,
+          "preserve_order": false,
+          "use_default_offset": true
+        }
+      }
+    },
+    "observations": {
+      "actor": {
+        "terms": [
+          "history",
+          "command",
+          "joint_speed"
+        ],
+        "dims": [
+          [
+            460
+          ],
+          [
+            3
+          ],
+          [
+            20
+          ]
+        ],
+        "total_dim": 483
+      },
+      "critic": {
+        "terms": [
+          "history",
+          "command",
+          "joint_speed",
+          "velocity",
+          "height",
+          "foot_height",
+          "foot_air_time",
+          "foot_contact",
+          "foot_contact_forces"
+        ],
+        "dims": [
+          [
+            460
+          ],
+          [
+            3
+          ],
+          [
+            20
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            6
+          ]
+        ],
+        "total_dim": 499
+      },
+      "amp": {
+        "terms": [
+          "joint_pos",
+          "joint_vel",
+          "base_lin_vel",
+          "projected_gravity"
+        ],
+        "dims": [
+          [
+            20
+          ],
+          [
+            20
+          ],
+          [
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        "total_dim": 46
+      }
+    },
+    "commands": {
+      "twist": {
+        "type": "WalkCfg",
+        "config": {
+          "resampling_time_range": [
+            3.0,
+            5.0
+          ],
+          "debug_vis": false,
+          "stage": "S2c",
+          "ceilings": [
+            1.2,
+            1.75,
+            2.0,
+            2.25,
+            2.5
+          ],
+          "max_forward_speed": null,
+          "start_range": [
+            3.0,
+            5.0
+          ],
+          "cruise_range": [
+            3.0,
+            5.0
+          ],
+          "zero_range": [
+            2.0,
+            3.0
+          ],
+          "restart_s": 3.0,
+          "brake_fraction": 0.4,
+          "slow_brakes": [
+            1.2,
+            1.75
+          ],
+          "fast_brakes": [
+            2.0,
+            2.25,
+            2.5
+          ],
+          "mix": [
+            0.08,
+            0.23,
+            0.25,
+            0.1,
+            0.12,
+            0.1,
+            0.12
+          ],
+          "plateau_fraction": 0.4,
+          "backward": 0.5,
+          "lateral": 0.5,
+          "yaw": 1.0,
+          "progress_enabled": true,
+          "progress_epsilon": 0.05,
+          "progress_min": 0.03,
+          "progress_ratio": 0.5,
+          "progress_steps": 10
+        }
+      }
+    },
+    "terminations": {
+      "time_out": {
+        "func": "mjlab.envs.mdp.terminations.time_out",
+        "time_out": true,
+        "params": {}
+      },
+      "fell_over": {
+        "func": "booster_mjlab.mdp.terminations.stochastic_bad_orientation",
+        "time_out": false,
+        "params": {
+          "limit_angle": 1.0995574287564276,
+          "probability": 0.02
+        }
+      },
+      "illegal_contact": {
+        "func": "mjlab.tasks.velocity.mdp.terminations.illegal_contact",
+        "time_out": false,
+        "params": {
+          "sensor_name": "non_foot_ground_contact"
+        }
+      }
+    },
+    "events": {
+      "reset_robot_from_motion": {
+        "mode": "reset",
+        "func": "cquick_mjlab.tasks.amp_walk.config.MixedReset",
+        "params": {
+          "self_collision_sensor": "self_collision",
+          "nonfoot_ground_sensor": "non_foot_ground_contact",
+          "num_iterations": 5,
+          "dataset_root": "/home/ros2/k1_amp_walk/run2_subject1_05.pkl",
+          "speed_factor": 1.0,
+          "dataset_weights": null,
+          "augmentations": [],
+          "dataset_transform": "cquick_mjlab.tasks.amp_walk.config:body_motion",
+          "pose_range": {
+            "x": [
+              -0.5,
+              0.5
+            ],
+            "y": [
+              -0.5,
+              0.5
+            ],
+            "z": [
+              0.0,
+              0.05
+            ],
+            "yaw": [
+              -3.14,
+              3.14
+            ]
+          },
+          "foot_sites": [
+            "left_foot",
+            "right_foot"
+          ],
+          "min_foot_height": 0.0,
+          "z_lift_factor": 0.08,
+          "standing_fraction": 0.5
+        }
+      },
+      "domain": {
+        "mode": "startup",
+        "func": "cquick_mjlab.tasks.amp_walk.domain.apply_domain",
+        "params": {
+          "level": "light",
+          "mass_pct": [
+            2.0,
+            5.0,
+            8.0
+          ],
+          "friction_pct": [
+            5.0,
+            12.0,
+            20.0
+          ],
+          "push_n": [
+            4.0,
+            10.0,
+            18.0
+          ],
+          "duration_s": [
+            0.08,
+            0.12
+          ],
+          "gap_s": [
+            3.0,
+            5.0
+          ]
+        }
+      },
+      "dr_push": {
+        "mode": "step",
+        "func": "cquick_mjlab.tasks.amp_walk.domain.Push",
+        "params": {}
+      }
+    },
+    "curriculum": {}
+  },
+  "rewards": {
+    "terms": {
+      "track_linear_velocity": {
+        "weight_per_sec": 3.0,
+        "approx_per_step_at_50Hz": 0.06,
+        "func": "cquick_mjlab.tasks.amp_walk.mdp.linear",
+        "params": {
+          "width": 0.35,
+          "reach": 3.0
+        }
+      },
+      "track_angular_velocity": {
+        "weight_per_sec": 0.8,
+        "approx_per_step_at_50Hz": 0.016,
+        "func": "cquick_mjlab.tasks.amp_walk.mdp.angular",
+        "params": {}
+      },
+      "upright": {
+        "weight_per_sec": 0.5,
+        "approx_per_step_at_50Hz": 0.01,
+        "func": "cquick_mjlab.tasks.amp_walk.mdp.upright",
+        "params": {}
+      },
+      "body_ang_vel": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "mjlab.tasks.velocity.mdp.rewards.body_angular_velocity_penalty",
+        "params": {
+          "asset_cfg": {
+            "name": "robot",
+            "joint_names": null,
+            "joint_ids": "slice(None, None, None)",
+            "body_names": [
+              "Trunk"
+            ],
+            "body_ids": "slice(None, None, None)",
+            "geom_names": null,
+            "geom_ids": "slice(None, None, None)",
+            "site_names": null,
+            "site_ids": "slice(None, None, None)",
+            "actuator_names": null,
+            "actuator_ids": "slice(None, None, None)",
+            "tendon_names": null,
+            "tendon_ids": "slice(None, None, None)",
+            "camera_names": null,
+            "camera_ids": "slice(None, None, None)",
+            "light_names": null,
+            "light_ids": "slice(None, None, None)",
+            "material_names": null,
+            "material_ids": "slice(None, None, None)",
+            "texture_names": null,
+            "texture_ids": "slice(None, None, None)",
+            "pair_names": null,
+            "pair_ids": "slice(None, None, None)",
+            "preserve_order": false
+          }
+        }
+      },
+      "angular_momentum": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "mjlab.tasks.velocity.mdp.rewards.angular_momentum_penalty",
+        "params": {
+          "sensor_name": "robot/root_angmom"
+        }
+      },
+      "dof_pos_limits": {
+        "weight_per_sec": -1.0,
+        "approx_per_step_at_50Hz": -0.02,
+        "func": "mjlab.envs.mdp.rewards.joint_pos_limits",
+        "params": {}
+      },
+      "action_rate_l2": {
+        "weight_per_sec": -0.1,
+        "approx_per_step_at_50Hz": -0.002,
+        "func": "mjlab.envs.mdp.rewards.action_rate_l2",
+        "params": {}
+      },
+      "air_time": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "mjlab.tasks.velocity.mdp.rewards.feet_air_time",
+        "params": {
+          "sensor_name": "feet_ground_contact",
+          "threshold_min": 0.05,
+          "threshold_max": 0.5,
+          "command_name": "twist",
+          "command_threshold": 0.2
+        }
+      },
+      "foot_clearance": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "mjlab.tasks.velocity.mdp.rewards.feet_clearance",
+        "params": {
+          "target_height": 0.06,
+          "height_sensor_name": "foot_height_scan",
+          "command_name": "twist",
+          "command_threshold": 0.05,
+          "asset_cfg": {
+            "name": "robot",
+            "joint_names": null,
+            "joint_ids": "slice(None, None, None)",
+            "body_names": null,
+            "body_ids": "slice(None, None, None)",
+            "geom_names": null,
+            "geom_ids": "slice(None, None, None)",
+            "site_names": [
+              "left_foot",
+              "right_foot"
+            ],
+            "site_ids": "slice(None, None, None)",
+            "actuator_names": null,
+            "actuator_ids": "slice(None, None, None)",
+            "tendon_names": null,
+            "tendon_ids": "slice(None, None, None)",
+            "camera_names": null,
+            "camera_ids": "slice(None, None, None)",
+            "light_names": null,
+            "light_ids": "slice(None, None, None)",
+            "material_names": null,
+            "material_ids": "slice(None, None, None)",
+            "texture_names": null,
+            "texture_ids": "slice(None, None, None)",
+            "pair_names": null,
+            "pair_ids": "slice(None, None, None)",
+            "preserve_order": false
+          }
+        }
+      },
+      "foot_swing_height": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "mjlab.tasks.velocity.mdp.rewards.feet_swing_height",
+        "params": {
+          "sensor_name": "feet_ground_contact",
+          "height_sensor_name": "foot_height_scan",
+          "target_height": 0.06,
+          "command_name": "twist",
+          "command_threshold": 0.05
+        }
+      },
+      "foot_slip": {
+        "weight_per_sec": -0.2,
+        "approx_per_step_at_50Hz": -0.004,
+        "func": "mjlab.tasks.velocity.mdp.rewards.feet_slip",
+        "params": {
+          "sensor_name": "feet_ground_contact",
+          "command_name": "twist",
+          "command_threshold": -1.0,
+          "asset_cfg": {
+            "name": "robot",
+            "joint_names": null,
+            "joint_ids": "slice(None, None, None)",
+            "body_names": null,
+            "body_ids": "slice(None, None, None)",
+            "geom_names": null,
+            "geom_ids": "slice(None, None, None)",
+            "site_names": [
+              "left_foot",
+              "right_foot"
+            ],
+            "site_ids": "slice(None, None, None)",
+            "actuator_names": null,
+            "actuator_ids": "slice(None, None, None)",
+            "tendon_names": null,
+            "tendon_ids": "slice(None, None, None)",
+            "camera_names": null,
+            "camera_ids": "slice(None, None, None)",
+            "light_names": null,
+            "light_ids": "slice(None, None, None)",
+            "material_names": null,
+            "material_ids": "slice(None, None, None)",
+            "texture_names": null,
+            "texture_ids": "slice(None, None, None)",
+            "pair_names": null,
+            "pair_ids": "slice(None, None, None)",
+            "preserve_order": false
+          }
+        }
+      },
+      "soft_landing": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "mjlab.tasks.velocity.mdp.rewards.soft_landing",
+        "params": {
+          "sensor_name": "feet_ground_contact",
+          "command_name": "twist",
+          "command_threshold": 0.05
+        }
+      },
+      "self_collisions": {
+        "weight_per_sec": -1.0,
+        "approx_per_step_at_50Hz": -0.02,
+        "func": "mjlab.tasks.velocity.mdp.rewards.self_collision_cost",
+        "params": {
+          "sensor_name": "self_collision"
+        }
+      },
+      "upper_body_posture": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "booster_mjlab.tasks.velocity.mdp.rewards.upper_body_posture_penalty",
+        "params": {
+          "asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              ".*_Shoulder_.*",
+              ".*_Elbow_.*"
+            ],
+            "joint_ids": "slice(None, None, None)",
+            "body_names": null,
+            "body_ids": "slice(None, None, None)",
+            "geom_names": null,
+            "geom_ids": "slice(None, None, None)",
+            "site_names": null,
+            "site_ids": "slice(None, None, None)",
+            "actuator_names": null,
+            "actuator_ids": "slice(None, None, None)",
+            "tendon_names": null,
+            "tendon_ids": "slice(None, None, None)",
+            "camera_names": null,
+            "camera_ids": "slice(None, None, None)",
+            "light_names": null,
+            "light_ids": "slice(None, None, None)",
+            "material_names": null,
+            "material_ids": "slice(None, None, None)",
+            "texture_names": null,
+            "texture_ids": "slice(None, None, None)",
+            "pair_names": null,
+            "pair_ids": "slice(None, None, None)",
+            "preserve_order": false
+          },
+          "command_name": "twist",
+          "std_standing": {
+            ".*_Shoulder_.*": 0.05,
+            ".*_Elbow_.*": 0.05
+          },
+          "std_walking": {
+            ".*_Shoulder_.*": 0.15,
+            ".*_Elbow_.*": 0.15
+          },
+          "std_running": {
+            ".*_Shoulder_Pitch": 0.5,
+            ".*_Shoulder_Roll": 0.2,
+            ".*_Elbow_.*": 0.35
+          },
+          "walking_threshold": 0.05,
+          "running_threshold": 1.0
+        }
+      },
+      "standing_pose_l1": {
+        "weight_per_sec": 0.0,
+        "approx_per_step_at_50Hz": 0.0,
+        "func": "booster_mjlab.tasks.velocity.mdp.rewards.standing_pose_deviation_l1",
+        "params": {
+          "command_name": "twist",
+          "command_threshold": 0.05,
+          "asset_cfg": {
+            "name": "robot",
+            "joint_names": [
+              ".*"
+            ],
+            "joint_ids": "slice(None, None, None)",
+            "body_names": null,
+            "body_ids": "slice(None, None, None)",
+            "geom_names": null,
+            "geom_ids": "slice(None, None, None)",
+            "site_names": null,
+            "site_ids": "slice(None, None, None)",
+            "actuator_names": null,
+            "actuator_ids": "slice(None, None, None)",
+            "tendon_names": null,
+            "tendon_ids": "slice(None, None, None)",
+            "camera_names": null,
+            "camera_ids": "slice(None, None, None)",
+            "light_names": null,
+            "light_ids": "slice(None, None, None)",
+            "material_names": null,
+            "material_ids": "slice(None, None, None)",
+            "texture_names": null,
+            "texture_ids": "slice(None, None, None)",
+            "pair_names": null,
+            "pair_ids": "slice(None, None, None)",
+            "preserve_order": false
+          }
+        }
+      },
+      "failure": {
+        "weight_per_sec": -100.0,
+        "approx_per_step_at_50Hz": -2.0,
+        "func": "cquick_mjlab.tasks.amp_walk.mdp.failure",
+        "params": {}
+      },
+      "gait_guidance": {
+        "weight_per_sec": 2.0,
+        "approx_per_step_at_50Hz": 0.04,
+        "func": "cquick_mjlab.tasks.amp_walk.gait.guidance",
+        "params": {
+          "distance_m": 0.2,
+          "swing_share": 0.25,
+          "unload": 0.05,
+          "reload": 0.15,
+          "support": 0.3,
+          "confirm_steps": 2,
+          "slip_sigma_m": 0.05,
+          "tilt_full_deg": 20.0,
+          "tilt_zero_deg": 45.0,
+          "min_advance_m": 0.01
+        }
+      },
+      "heading_hold": {
+        "weight_per_sec": -0.15,
+        "approx_per_step_at_50Hz": -0.003,
+        "func": "cquick_mjlab.tasks.amp_walk.heading.hold",
+        "params": {
+          "scale_rad": 0.15,
+          "window_steps": 10,
+          "min_vx": 0.05,
+          "vy_eps": 1e-06,
+          "wz_eps": 1e-06
+        }
+      },
+      "arm_center": {
+        "weight_per_sec": -0.1,
+        "approx_per_step_at_50Hz": -0.002,
+        "func": "cquick_mjlab.tasks.amp_walk.arm_center.guidance",
+        "params": {
+          "window_steps": 10,
+          "allowance_m": 0.05,
+          "scale_m": 0.1,
+          "delay_s": 0.5,
+          "ramp_s": 0.5,
+          "min_vx": 0.2,
+          "vy_eps": 1e-06,
+          "wz_eps": 1e-06
+        }
+      },
+      "turn_window": {
+        "weight_per_sec": -1.0,
+        "approx_per_step_at_50Hz": -0.02,
+        "func": "cquick_mjlab.tasks.amp_walk.turn.tracking",
+        "params": {
+          "window_steps": 20
+        }
+      },
+      "shoulder_out": {
+        "weight_per_sec": -0.15,
+        "approx_per_step_at_50Hz": -0.003,
+        "func": "cquick_mjlab.tasks.amp_walk.mdp.shoulder_out",
+        "params": {
+          "free_deg": 40.0,
+          "scale_deg": 20.0
+        }
+      }
+    },
+    "weight_sum_positive": 6.3,
+    "weight_sum_negative": -103.7
+  },
+  "train": {
+    "rl_cfg": {
+      "seed": 42,
+      "num_steps_per_env": 24,
+      "max_iterations": 1001,
+      "obs_groups": {
+        "actor": [
+          "actor"
+        ],
+        "critic": [
+          "critic"
+        ],
+        "amp": [
+          "amp"
+        ]
+      },
+      "save_interval": 50,
+      "experiment_name": "k1_amp_walk",
+      "run_name": "o4_q02_v250_t10",
+      "logger": "tensorboard",
+      "wandb_project": "mjlab",
+      "wandb_tags": [],
+      "resume": true,
+      "load_run": "^2026-12-21_01-39-14_o4_v250$",
+      "load_checkpoint": "^model_4700[.]pt$",
+      "clip_actions": null,
+      "upload_model": false,
+      "class_name": "AmpOnPolicyRunner",
+      "actor": {
+        "hidden_dims": [
+          512,
+          256,
+          128
+        ],
+        "activation": "elu",
+        "obs_normalization": true,
+        "cnn_cfg": null,
+        "distribution_cfg": {
+          "class_name": "rsl_rl.modules.distribution:GaussianDistribution",
+          "init_std": 1.0
+        },
+        "rnn_type": null,
+        "rnn_hidden_dim": 256,
+        "rnn_num_layers": 1,
+        "class_name": "MLPModel"
+      },
+      "critic": {
+        "hidden_dims": [
+          512,
+          256,
+          128
+        ],
+        "activation": "elu",
+        "obs_normalization": true,
+        "cnn_cfg": null,
+        "distribution_cfg": null,
+        "rnn_type": null,
+        "rnn_hidden_dim": 256,
+        "rnn_num_layers": 1,
+        "class_name": "MLPModel"
+      },
+      "algorithm": {
+        "num_learning_epochs": 5,
+        "num_mini_batches": 4,
+        "learning_rate": 0.0003,
+        "schedule": "adaptive",
+        "gamma": 0.99,
+        "lam": 0.95,
+        "entropy_coef": 0.01,
+        "desired_kl": 0.01,
+        "max_grad_norm": 1.0,
+        "value_loss_coef": 1.0,
+        "use_clipped_value_loss": true,
+        "clip_param": 0.2,
+        "normalize_advantage_per_mini_batch": false,
+        "optimizer": "adam",
+        "share_cnn_encoders": false,
+        "class_name": "cquick_mjlab.tasks.amp_walk.wgan.amp_ppo:AmpPPO",
+        "symmetry_cfg": null,
+        "amp_grad_penalty_lambda": 10.0
+      },
+      "dataset_root": "/home/ros2/k1_amp_walk/omni4",
+      "warm_start": false,
+      "discriminator": {
+        "class_name": "Discriminator",
+        "hidden_layer_sizes": [
+          256,
+          128
+        ],
+        "reward_scale": 1.0,
+        "loss_type": "wasserstein",
+        "loss_fn_kwargs": {
+          "drift_coef": 0.01
+        },
+        "optimizer": "adam",
+        "optimizer_kwargs": {
+          "lr": 0.0001
+        },
+        "trunk_weight_decay": 0.001,
+        "head_weight_decay": 0.1,
+        "empirical_normalization": true
+      },
+      "style_reward_weight": 0.3,
+      "amp_replay_buffer_size": 200000,
+      "amp_replay_insert_size": 1000,
+      "num_amp_obs_steps": 10,
+      "speed_factor": 1.0,
+      "dataset_weights": null,
+      "dataset_augmentations": [
+        {
+          "name": "mirror"
+        },
+        {
+          "name": "speed",
+          "percent": 10.0
+        },
+        {
+          "name": "speed",
+          "percent": -10.0
+        },
+        {
+          "name": "speed",
+          "percent": 20.0
+        },
+        {
+          "name": "speed",
+          "percent": -20.0
+        }
+      ],
+      "dataset_transform": "cquick_mjlab.tasks.amp_walk.config:body_motion"
+    },
+    "num_envs": 1024,
+    "seed": 42,
+    "num_steps_per_env": 24,
+    "max_iterations": 1001,
+    "save_interval": 50,
+    "experiment_name": "k1_amp_walk",
+    "run_name": "o4_q02_v250_t10",
+    "device": "cuda:0"
+  },
+  "extra": {
+    "o4_revision": "b6d7639c69410a247f74ba61d0034bfc277a3922",
+    "o3_ablation": false,
+    "task_multiplier": 0.7,
+    "style_to_ppo": 0.3,
+    "ppo_mirror": false,
+    "reset_motion_sha256": "3f947079673f622c015ba9e77c6b4811d6722e5fa243afd1c35a0ae0cd97d573",
+    "expert_sha256": {
+      "run2_subject1_05.pkl": "645dfd96d094290780ec17e583e7e36b9b836db31b81a01c4d37f96b8efbaa60",
+      "run2_subject1_06.pkl": "d0e895ec9343b39a4e85477390e6abbe5342b67da0e13c7d82b7e57623fb7823",
+      "walk3_subject2_02.pkl": "b3ab882ef169f436ce0a5e970a241ecd249239e57c6daa9dd36655ca21cdc4f5",
+      "walk3_subject2_04.pkl": "6d546a319abed6fff5e3b3fc008d6043683a08e8e0de6f38d7b85da71682f01c"
+    },
+    "expert_augmentations": [
+      {
+        "name": "mirror"
+      },
+      {
+        "name": "speed",
+        "percent": 10.0
+      },
+      {
+        "name": "speed",
+        "percent": -10.0
+      },
+      {
+        "name": "speed",
+        "percent": 20.0
+      },
+      {
+        "name": "speed",
+        "percent": -20.0
+      }
+    ],
+    "expert_windows": 86176,
+    "stage": "S2c",
+    "override": {
+      "file": "/home/ros2/cquick_mjlab/configs/k1_amp_walk/train_config.yaml",
+      "stage": "S2c",
+      "note": "omni4 experts, reset from run2_subject1_05 or stand, 50 Hz",
+      "changes": [
+        "env.scene.num_envs: 1 → 1024",
+        "env.events.domain.params.level: 'off' → 'light'",
+        "env.commands.twist.stage: 'S1a' → 'S2c'",
+        "env.commands.twist.cruise_range: (4.0, 6.0) → (3.0, 5.0)",
+        "env.commands.twist.progress_enabled: False → True",
+        "env.rewards.body_ang_vel.weight: -0.01 → 0.0",
+        "env.rewards.angular_momentum.weight: -0.005 → 0.0",
+        "env.rewards.air_time.weight: 0.1 → 0.0",
+        "env.rewards.foot_clearance.weight: -2.0 → 0.0",
+        "env.rewards.foot_swing_height.weight: -0.25 → 0.0",
+        "env.rewards.soft_landing.weight: -0.001 → 0.0",
+        "env.rewards.upper_body_posture.weight: -0.1 → 0.0",
+        "env.rewards.standing_pose_l1.weight: -0.5 → 0.0",
+        "env.rewards.gait_guidance.weight: 0.0 → 2.0",
+        "env.rewards.heading_hold.weight: 0.0 → -0.15",
+        "env.rewards.arm_center.weight: 0.0 → -0.1",
+        "env.rewards.shoulder_out.weight: 0.0 → -0.15",
+        "env.rewards.turn_window.weight: 0.0 → -1.0",
+        "agent.resume: False → True",
+        "agent.load_run: '.*' → '^2026-12-21_01-39-14_o4_v250$'",
+        "agent.load_checkpoint: 'model_.*.pt' → '^model_4700[.]pt$'",
+        "agent.max_iterations: 30000 → 1001",
+        "agent.logger: 'wandb' → 'tensorboard'",
+        "agent.upload_model: True → False",
+        "agent.algorithm.learning_rate: 0.001 → 0.0003"
+      ],
+      "same_as_default": 78,
+      "effective_file": "/home/ros2/cquick_mjlab/logs/rsl_rl/k1_amp_walk/2026-12-21_11-20-41_o4_q02_v250_t10/params/train_config.json",
+      "cli_overrides": []
+    }
+  }
+}

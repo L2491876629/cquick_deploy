@@ -1,0 +1,29 @@
+{
+  "deployment": "amp-b5500-20261221",
+  "created_at": "2026-12-21T20:08:13+08:00",
+  "contract": {
+    "name": "k1_amp_walk_v3",
+    "adapter": "normalize_metadata"
+  },
+  "source": {
+    "onnx": {
+      "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage\\model_5500.onnx",
+      "sha256": "037835ef7eca9a7c14d75abd1f099292d45e3bfb833b97d887006e3fb230e83d",
+      "bytes": 1664823
+    },
+    "contract": {
+      "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage\\params\\metadata.json",
+      "sha256": "f96deea91b9d9a06d72aa514f66708dda1a7d5157bd14b008e6bd17db5aeb5d1"
+    }
+  },
+  "preset": "cquick_mjlab_k1",
+  "from_run": {
+    "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage",
+    "params_copied": [
+      "metadata.json",
+      "summary.json",
+      "parent.json",
+      "train_config.json"
+    ]
+  }
+}

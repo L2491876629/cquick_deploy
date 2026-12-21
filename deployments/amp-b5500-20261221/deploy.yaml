@@ -1,0 +1,79 @@
+deployment: amp-b5500-20261221
+contract:
+  name: k1_amp_walk_v3
+  file: contract.json
+model:
+  file: model.onnx
+  backend: onnxruntime-cpu
+period_s: 0.02
+robot:
+  type: k1
+  mjcf: K1_22dof.xml
+  prepare_pose: contract_default
+  gains:
+    head:
+      match:
+      - head_yaw
+      - head_pitch
+      stiffness: 4.0
+      damping: 0.25
+      effort: 6.0
+    arm:
+      match:
+      - '*shoulder*'
+      - '*elbow*'
+      stiffness: 10.0
+      damping: 1.0
+      effort: 14.0
+    hip_pitch:
+      match:
+      - '*hip_pitch'
+      stiffness: 80.0
+      damping: 4.0
+      effort: 68.0
+    hip_roll:
+      match:
+      - '*hip_roll'
+      stiffness: 80.0
+      damping: 4.0
+      effort: 76.0
+    hip_yaw:
+      match:
+      - '*hip_yaw'
+      stiffness: 80.0
+      damping: 4.0
+      effort: 38.3
+    knee:
+      match:
+      - '*knee_pitch'
+      stiffness: 80.0
+      damping: 4.0
+      effort: 112.0
+    ankle:
+      match:
+      - '*ankle_pitch'
+      - '*ankle_roll'
+      stiffness: 50.0
+      damping: 2.0
+      effort: 38.3
+command_envelope:
+  vx:
+  - -0.5
+  - 2.75
+  vy:
+  - -0.5
+  - 0.5
+  wz:
+  - -1.0
+  - 1.0
+guard:
+  tilt_warn_deg: 35
+  tilt_stop_deg: 60
+  stop_mode: walking
+logging:
+  rate_hz: 50
+  chunk_steps: 500
+  save_obs: true
+notes:
+  gains_source: cquick_mjlab booster_mjlab k1_constants.py（训练 PD + 硬件峰值力矩限幅）
+  envelope_source: k1_amp_walk_v3 训练命令分布（前进 ≤2.75，倒/侧 0.5，转向 1.0）
