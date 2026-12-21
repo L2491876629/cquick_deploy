@@ -1,0 +1,14 @@
+cquick_deploy
+Copyright 2026 李日睿 / CQuick (Chongqing University RoboCup Humanoid Team)
+
+本仓库包含以下第三方组件，均保留其原始许可证：
+
+1. third_party/booster_deploy — BoosterRobotics/booster_deploy
+   - 许可证：Apache License 2.0（见 third_party/booster_deploy/LICENSE）
+   - 固定 commit：563e7c37e7468b3b96ad9f84f9e61becea3b7fb8（git submodule，未修改）
+   - 用途：下游部署壳的上游库（控制器/策略基类/ROS2 桥/任务注册）
+
+2. assets/robots/K1 — 复制自 BoosterRobotics/booster_assets 的 robots/K1 子集
+   - 许可证：BSD 3-Clause（见 assets/robots/K1/LICENSE）
+   - 来源 commit：3c2dfa99e09beddf092e0d6521dbbcec7e7903ed
+   - 用途：K1 官方机器人资产（MJCF/URDF/网格），库内默认；单个部署可在 <部署>/robot/ 覆盖

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.venv*/
+build/
+dist/
+
+# 部署运行产物：只忽略 runs，保留部署文件夹（权重/契约/清单入库）
+deployments/*/runs/
+!deployments/*/runs/.gitkeep
+
+# 临时与调试
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# 工具目录里的重量级下载（wheel 仍需入库则删掉这一行）
+tools/wheels/*.whl.lock
