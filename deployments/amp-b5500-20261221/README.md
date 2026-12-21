@@ -8,7 +8,7 @@
 
 | 闸 | 状态 | 备注 |
 |---|---|---|
-| A 静态契约（`cqd check`） | ⬜ 未跑 | |
-| B 对拍（ONNX↔训练 actor / obs↔训练 obs） | ⬜ 未跑 | |
-| C sim2sim | ⬜ 未跑 | |
-| D 真机 | ⬜ 未跑 | |
+| A 静态契约（`cqd check`） | ✅ 2026-12-21 | A1–A11 全 PASS |
+| B 对拍（ONNX↔训练 actor / obs↔训练 obs） | ✅ 2026-12-21 | B1 ONNX↔actor max 3.3e-6（ONNX 内含归一化）；B2 ObsBuilder↔训练源码复刻 0.0（真 env dump 未做） |
+| C sim2sim | ⬜ 未跑 | P4 |
+| D 真机 | ⬜ 未跑 | P5/P6 |
