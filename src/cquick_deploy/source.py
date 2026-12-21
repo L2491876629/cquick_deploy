@@ -9,8 +9,10 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -140,6 +142,128 @@ class JoystickSource(CommandSource):
             self._pygame.joystick.quit()
         except Exception:  # noqa: BLE001
             pass
+
+
+class KeyboardSource(CommandSource):
+    """单键键盘（和真机 RemoteControlService 的键盘键位一模一样，按一下不用回车）。
+
+    w/s：vx ±0.1×包络上限（2.75 → 每按 +0.275 m/s）
+    a/d：vy ±0.1×包络上限（0.5 → 每按 +0.05 m/s）
+    q/e：wz ±0.1×包络上限（1.0 → 每按 +0.1 rad/s）
+    space：三个数全归零；Ctrl+C 退出
+    需要 stdin 是终端（TTY）；管道/后台/nohup 里不能用（那用 --interactive 行输入或 --joystick）。
+    """
+
+    def __init__(self, *, vx_max: float, vy_max: float, wz_max: float, initial=(0.0, 0.0, 0.0)) -> None:
+        if not sys.stdin.isatty():
+            raise RuntimeError(
+                "--keys 需要真实终端（TTY）：请在终端窗口里前台跑（别用管道/后台/nohup）；"
+                "或改用 --interactive（敲三个数回车）或 --joystick。"
+            )
+        self._max = np.array([float(vx_max), float(vy_max), float(wz_max)], dtype=np.float32)
+        self._norm = np.clip(np.asarray(initial, dtype=np.float32) / np.maximum(self._max, 1e-6), -1.0, 1.0).astype(np.float32)
+        self._cmd = (self._norm * self._max).astype(np.float32)
+        self._lock = threading.Lock()
+        self._stop = False
+        self._quit = False
+        self._is_windows = os.name == "nt"
+        self._old_term = None
+        self._fd = None
+        if not self._is_windows:
+            import termios
+            import tty
+
+            self._fd = sys.stdin.fileno()
+            self._old_term = termios.tcgetattr(self._fd)
+            tty.setcbreak(self._fd)
+        print("[keys] w/s 前进/后退  a/d 左移/右移  q/e 左转/右转  space 归零  Ctrl+C 退出")
+        threading.Thread(target=self._loop, daemon=True, name="cqd-keys").start()
+
+    @staticmethod
+    def apply_norm(norm, key: str):
+        """纯函数：当前归一化指令 + 按键 → 新归一化指令（不认识的键返回 None）。"""
+        n = np.asarray(norm, dtype=np.float32).reshape(3).copy()
+        k = key.lower()
+        if k == "w":
+            n[0] = min(1.0, n[0] + 0.1)
+        elif k == "s":
+            n[0] = max(-1.0, n[0] - 0.1)
+        elif k == "a":
+            n[1] = min(1.0, n[1] + 0.1)
+        elif k == "d":
+            n[1] = max(-1.0, n[1] - 0.1)
+        elif k == "q":
+            n[2] = min(1.0, n[2] + 0.1)
+        elif k == "e":
+            n[2] = max(-1.0, n[2] - 0.1)
+        elif k in (" ", "space"):
+            n[:] = 0.0
+        else:
+            return None
+        return n
+
+    def _apply(self, key: str) -> str | None:
+        if key in ("\x03",):
+            self._quit = True
+            return None
+        with self._lock:
+            n = self.apply_norm(self._norm, key)
+            if n is None:
+                return None
+            self._norm = n
+            self._cmd = (self._norm * self._max).astype(np.float32)
+            return f"[keys] vx={self._cmd[0]:+.2f} vy={self._cmd[1]:+.2f} wz={self._cmd[2]:+.2f}"
+
+    def _loop(self) -> None:
+        if self._is_windows:
+            import msvcrt
+
+            while not self._stop and not self._quit:
+                if msvcrt.kbhit():
+                    ch = msvcrt.getwch()
+                    if ch in ("\x00", "\xe0"):  # 方向键等两字节键，丢掉第二字节
+                        try:
+                            msvcrt.getwch()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        continue
+                    msg = self._apply(ch)
+                    if msg:
+                        print(msg)
+                time.sleep(0.01)
+        else:
+            import select as _sel
+
+            while not self._stop and not self._quit:
+                r, _, _ = _sel.select([sys.stdin], [], [], 0.05)
+                if r:
+                    ch = sys.stdin.read(1)
+                    if ch == "":
+                        break
+                    msg = self._apply(ch)
+                    if msg:
+                        print(msg)
+
+    @property
+    def quit_requested(self) -> bool:
+        return self._quit
+
+    def at(self, t_s: float) -> np.ndarray:
+        with self._lock:
+            return self._cmd.copy()
+
+    def describe(self) -> str:
+        return "keys(w/s a/d q/e space)"
+
+    def close(self) -> None:
+        self._stop = True
+        if (not self._is_windows) and self._old_term is not None:
+            try:
+                import termios
+
+                termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old_term)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 class InteractiveSource(CommandSource):

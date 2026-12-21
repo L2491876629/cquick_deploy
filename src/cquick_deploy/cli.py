@@ -98,6 +98,16 @@ def _cmd_sim(args: argparse.Namespace) -> int:
     if args.interactive:
         source = InteractiveSource(initial=cmd)
         label0 = label0 + "-interactive"
+    if args.keys:
+        from .source import KeyboardSource
+
+        env = dep.envelope
+        source = KeyboardSource(
+            vx_max=max(abs(env["vx"][0]), abs(env["vx"][1])),
+            vy_max=max(abs(env["vy"][0]), abs(env["vy"][1])),
+            wz_max=max(abs(env["wz"][0]), abs(env["wz"][1])),
+        )
+        label0 = "keys"
     if args.joystick:
         from .source import JoystickSource
 
@@ -123,7 +133,7 @@ def _cmd_sim(args: argparse.Namespace) -> int:
         video = run_dir / "video.mp4"
 
     pace = args.pace
-    if (args.interactive or args.joystick) and not args.viewer:
+    if (args.interactive or args.joystick or args.keys) and not args.viewer:
         pace = "realtime"
 
     try:
@@ -225,6 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--viewer", action="store_true", help="开实时窗口（MuJoCo）")
     sm.add_argument("--pace", choices=("fast", "realtime"), default="fast", help="headless 下 全速(fast)/按墙钟实时(realtime)")
     sm.add_argument("--interactive", action="store_true", help='交互终端：敲 "1.2 0 0" 回车生效（自动 realtime）')
+    sm.add_argument("--keys", action="store_true", help="单键键盘（不用回车，和真机同一套键）：w/s 前后、a/d 左右、q/e 左右转、space 归零；自动 realtime")
     sm.add_argument("--joystick", action="store_true", help="手柄（pygame，需 uv sync --extra joystick）：左摇杆前后/左右、右摇杆横转向、A=归零；自动 realtime")
     sm.add_argument("--joy-deadzone", type=float, default=0.1)
     sm.add_argument("--video", nargs="?", const="auto", default="auto", help="录像路径；缺省 auto（存 run_dir/video.mp4）；给了路径就存那里")
