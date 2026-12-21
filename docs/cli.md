@@ -33,7 +33,9 @@ cqd register --name amp-b5500-20261221 \
 | `--from-run` | 可选；把 run 的 `params/` 快照进 `provenance/` |
 | `--preset` | `cquick_mjlab_k1`（填 K1 训练 PD/限幅/包络/守卫/日志）或 `none`（标 TODO，check 会拒） |
 
-产出：`model.onnx`、`contract.json`（原始快照 + 归一化 v1）、`deploy.yaml`、`sha256.txt`、`provenance.json`、`README.md`（放行表）。
+产出：`model.onnx`、`contract.json`（原始快照 + 归一化 v1）、`deploy.yaml`、`sha256.txt`、`provenance.json`、`README.md`（放行表）、**`操作手册.md`（任务专属手册模板，带 TODO，注册后按本任务补全：指令空间、键位、sim 用例、真机分级）**。
+
+> 手册分层：**工具参考** = 本文件 `docs/cli.md`（所有子命令/选项，跟任务无关）；**实验操作手册** = 每个部署文件夹里的 `操作手册.md`（这份任务专属，因为不同任务的指令空间不同，例如守卫/守门没有速度指令）。
 
 ## list
 

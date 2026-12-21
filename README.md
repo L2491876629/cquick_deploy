@@ -48,6 +48,8 @@ cqd real  <部署名>                                 # 真机（Linux + ROS2 + 
 
 不想激活 venv 时：`uv run cqd ...`，或直接 `.venv\Scripts\cqd.exe ...`。详见 `docs/cli.md`。
 
+**每个部署有自己的操作手册**：`deployments/<部署名>/操作手册.md`（`cqd register` 会生成模板）。任务专属内容（指令空间、键位、用例、真机流程）写在那里；本 README 与 `docs/` 只讲通用工具。
+
 ## 目录
 
 ```text
