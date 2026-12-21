@@ -63,6 +63,44 @@ cqd check amp-b5500-20261221
 | A10 | `guard`：0 < warn < stop < 90；`stop_mode ∈ {walking, prepare, damping}` |
 | A11 | `period_s` == 契约周期，`logging.rate_hz` == 1/period |
 
-## （后续阶段）
+## sim（sim2sim，闸 C）
 
-`cqd sim` / `cqd real` / `cqd review` / `cqd compare` 在 P4–P5 落地，选项表届时补在这里。
+```bash
+cqd sim <部署名> [--cmd "1.2,0,0"] [--timeline FILE] [--duration 10]
+                  [--viewer] [--pace fast|realtime] [--interactive]
+                  [--video [PATH] | --no-video] [--render-every N] [--width W --height H]
+                  [--label L] [--run-dir DIR] [--no-log-obs]
+```
+
+| 选项 | 说明 |
+|---|---|
+| `--cmd "vx,vy,wz"` | 固定指令（m/s、m/s、rad/s）；负值写 `--cmd=-0.5,0,0`（argparse 规则） |
+| `--timeline FILE` | 时间线 CSV：`t vx vy wz`；`#` 注释、可带表头；持最后一拍 |
+| `--duration S` | 仿真时长，默认 10 |
+| `--viewer` | MuJoCo 实时窗口（Windows 原生流畅） |
+| `--pace fast|realtime` | headless：全速（默认）或按墙钟 50 Hz |
+| `--interactive` | stdin 交互：`vx vy wz` 回车生效；`stop` 归零；`q` 退出；`?` 帮助；自动 realtime |
+| `--video [PATH]` / `--no-video` | 默认存 `run_dir/video.mp4`（带录像 ≈14 拍/秒）；`--no-video` ≈220–330 拍/秒 |
+| `--label` / `--run-dir` | run 目录标签 / 直接指定 |
+
+run 目录：`deployments/<名>/runs/<时间>_sim_<标签>/`，含 `manifest.json`、`journal_*.npz`（50 Hz，500 拍/块）、`end.json`、`summary.json/csv/png`、`video.mp4`。
+
+## review
+
+```bash
+cqd review <部署名>        # 取该部署最新一次 run
+cqd review <run 目录>
+```
+重算并打印 summary：`fell`、`tilt_max_deg`、分段 `mean_vx/mean_vy/mean_wz` 对 `cmd`、`tau_peak_ratio`、`tau_saturation_steps`、`path_xy_m/net_xy_m/min_height_m`（仿真）。
+
+## real（sim2real）
+
+```bash
+cqd real <部署名> [--label L] [--run-dir DIR]
+```
+
+只在 **Linux + ROS2 Humble + booster_robotics_sdk_python + evdev + onnxruntime** 的机器上可用（机器人板载或同网段 Linux PC）；其他系统直接报错。
+- 进 kCustom 的目标姿态 = 契约默认站姿（同一套 PD 插值）；上游 `RemoteControlService`：手柄优先（左摇杆前后/左右、右摇杆转向、A=进 kCustom、B=起策略；xiaoji 映射见上游注释），无手柄降级键盘 `x`/`r`/`w s a d q e`/`space`。
+- 退出按 `deploy.yaml` 的 `guard.stop_mode` 切模式（walking/prepare/damping，默认 walking）。
+- 日志：`runs/<时间>_real_<标签>/` 50 Hz journal（q/dq/tau_est、tilt、cmd、raw/target、obs、gyro）。
+- 默认实现细节：每拍把 `vel_command` 的归一化值乘上包络上限（vx 2.75 / vy 0.5 / wz 1.0），并在策略侧按包络再钳一次。

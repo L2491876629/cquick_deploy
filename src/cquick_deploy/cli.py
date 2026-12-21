@@ -1,13 +1,13 @@
 """cqd — cquick_deploy 命令入口。
 
-可用：assets / register / list / check。
-后续阶段加入：sim / real / review / compare。
+子命令：assets / register / list / check / sim / real / review
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from . import __version__
@@ -53,7 +53,8 @@ def _cmd_list(args: argparse.Namespace) -> int:
     for d in deps:
         try:
             cfg = load_deploy_yaml(d)
-            print(f"  {d.name:28s} contract={cfg['contract'].get('name', '?'):20s} robot={cfg['robot'].get('type', '?')}")
+            runs = len(list((d / "runs").glob("*"))) if (d / "runs").is_dir() else 0
+            print(f"  {d.name:28s} contract={cfg['contract'].get('name', '?'):20s} robot={cfg['robot'].get('type', '?'):4s} runs={runs}")
         except Exception as e:  # noqa: BLE001
             print(f"  {d.name:28s} [deploy.yaml 读不出来：{e}]")
     return 0
@@ -69,12 +70,116 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _parse_cmd(s: str):
+    parts = s.replace(",", " ").split()
+    if len(parts) != 3:
+        raise SystemExit(f'--cmd 要 3 个数 "vx,vy,wz"（m/s, m/s, rad/s），收到 {s!r}')
+    return [float(x) for x in parts]
+
+
+def _cmd_sim(args: argparse.Namespace) -> int:
+    from .deploy_cfg import deployments_dir, resolve_deployment_ref
+    from .runtime import load_deployment
+    from .sim import run_sim
+    from .source import FixedSource, InteractiveSource, TimelineSource
+
+    root = deployments_dir(args.deployments)
+    dep = load_deployment(resolve_deployment_ref(args.deployment, root), root)
+
+    if args.cmd and args.timeline:
+        raise SystemExit("--cmd 和 --timeline 只能给一个")
+    cmd = _parse_cmd(args.cmd) if args.cmd else [0.0, 0.0, 0.0]
+    if args.timeline:
+        source = TimelineSource.from_csv(args.timeline)
+        label0 = "timeline"
+    else:
+        label0 = f"vx{cmd[0]:.2f}_vy{cmd[1]:.2f}_wz{cmd[2]:.2f}"
+        source = FixedSource(cmd)
+    if args.interactive:
+        source = InteractiveSource(initial=cmd)
+        label0 = label0 + "-interactive"
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    label = args.label or label0
+    run_dir = Path(args.run_dir) if args.run_dir else dep.dir / "runs" / f"{stamp}_sim_{label}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.no_video:
+        video = None
+    elif args.video and args.video != "auto":
+        video = Path(args.video)
+    else:
+        video = run_dir / "video.mp4"
+
+    pace = args.pace
+    if args.interactive and not args.viewer:
+        pace = "realtime"
+
+    try:
+        run_sim(
+            dep, run_dir, source,
+            duration=float(args.duration),
+            viewer=bool(args.viewer),
+            pace=pace,
+            video=video,
+            render_every=int(args.render_every),
+            width=int(args.width),
+            height=int(args.height),
+            log_obs=not args.no_log_obs,
+        )
+    finally:
+        source.close()
+    return 0
+
+
+def _cmd_real(args: argparse.Namespace) -> int:
+    from .deploy_cfg import deployments_dir, resolve_deployment_ref
+    from .real import run_real
+    from .runtime import load_deployment
+
+    root = deployments_dir(args.deployments)
+    dep = load_deployment(resolve_deployment_ref(args.deployment, root), root)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    label = args.label or "run"
+    run_dir = Path(args.run_dir) if args.run_dir else dep.dir / "runs" / f"{stamp}_real_{label}"
+    return run_real(dep, run_dir, use_sim_time=bool(args.use_sim_time))
+
+
+def _latest_run(deployment_dir: Path) -> Path:
+    runs = sorted(p for p in (deployment_dir / "runs").glob("*") if p.is_dir()) if (deployment_dir / "runs").is_dir() else []
+    if not runs:
+        raise SystemExit(f"{deployment_dir} 下还没有 runs")
+    return runs[-1]
+
+
+def _cmd_review(args: argparse.Namespace) -> int:
+    from .deploy_cfg import deployments_dir, resolve_deployment_ref
+    from .review import format_summary, write_summary
+
+    target = Path(args.target)
+    run_dir: Path | None = None
+    if target.is_dir() and (target / "journal_000.npz").is_file() or (target.is_dir() and any(target.glob("journal_*.npz"))):
+        run_dir = target
+    else:
+        try:
+            dep_dir = resolve_deployment_ref(args.target, deployments_dir(args.deployments))
+            run_dir = _latest_run(dep_dir)
+        except FileNotFoundError:
+            run_dir = None
+    if run_dir is None:
+        raise SystemExit(f"找不到 run 目录或部署：{args.target}")
+    summary = write_summary(run_dir)
+    print(format_summary(summary))
+    print(f"[review] summary.json / summary.csv 在 {run_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="cqd", description="cquick_deploy — K1 部署壳（上游 booster_deploy）")
     p.add_argument("--version", action="version", version=f"cquick_deploy {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    def add_deployments_arg(sp: argparse.ArgumentParser) -> None:
+    def add_dep_arg(sp: argparse.ArgumentParser) -> None:
         sp.add_argument("--deployments", default=None, help="部署根目录（默认 ./deployments）")
 
     a = sub.add_parser("assets", help="打印本次会命中的机器人资产（部署覆盖 > 库内默认）")
@@ -89,17 +194,49 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--contract", required=True, help="训练 metadata.json 或本库 v1 契约 json")
     r.add_argument("--from-run", default=None, help="训练 run 目录（取 params/ 做 provenance 快照）")
     r.add_argument("--preset", default="cquick_mjlab_k1", help="cquick_mjlab_k1 或 none")
-    add_deployments_arg(r)
+    add_dep_arg(r)
     r.set_defaults(func=_cmd_register)
 
     ls = sub.add_parser("list", help="列出 deployments/")
-    add_deployments_arg(ls)
+    add_dep_arg(ls)
     ls.set_defaults(func=_cmd_list)
 
     c = sub.add_parser("check", help="静态契约闸（PASS/FAIL 逐项）")
     c.add_argument("deployment")
-    add_deployments_arg(c)
+    add_dep_arg(c)
     c.set_defaults(func=_cmd_check)
+
+    sm = sub.add_parser("sim", help="sim2sim（MuJoCo）：窗口/无窗口/离屏全速 + 指令 + 日志 + 复盘")
+    sm.add_argument("deployment")
+    sm.add_argument("--cmd", default=None, help='"vx,vy,wz"（m/s, m/s, rad/s）；缺省 0,0,0')
+    sm.add_argument("--timeline", default=None, help="时间线 CSV：t vx vy wz 每行一个段")
+    sm.add_argument("--duration", type=float, default=10.0, help="仿真时长（秒），默认 10")
+    sm.add_argument("--viewer", action="store_true", help="开实时窗口（MuJoCo）")
+    sm.add_argument("--pace", choices=("fast", "realtime"), default="fast", help="headless 下 全速(fast)/按墙钟实时(realtime)")
+    sm.add_argument("--interactive", action="store_true", help='交互终端：敲 "1.2 0 0" 回车生效（自动 realtime）')
+    sm.add_argument("--video", nargs="?", const="auto", default="auto", help="录像路径；缺省 auto（存 run_dir/video.mp4）；给了路径就存那里")
+    sm.add_argument("--no-video", action="store_true", help="不录像")
+    sm.add_argument("--render-every", type=int, default=2, help="每 N 个控制拍渲一帧（2 -> 25fps）")
+    sm.add_argument("--width", type=int, default=480)
+    sm.add_argument("--height", type=int, default=360)
+    sm.add_argument("--label", default=None, help="run 目录标签")
+    sm.add_argument("--run-dir", default=None, help="直接指定 run 目录")
+    sm.add_argument("--no-log-obs", action="store_true", help="日志不存 483 维 obs")
+    add_dep_arg(sm)
+    sm.set_defaults(func=_cmd_sim)
+
+    rl = sub.add_parser("real", help="sim2real（需 Linux+ROS2+booster SDK：机器人板载或同网段 Linux PC）")
+    rl.add_argument("deployment")
+    rl.add_argument("--label", default=None)
+    rl.add_argument("--run-dir", default=None)
+    rl.add_argument("--use-sim-time", action="store_true", help="用计数时钟（无真实机器人时调试用）")
+    add_dep_arg(rl)
+    rl.set_defaults(func=_cmd_real)
+
+    rv = sub.add_parser("review", help="复盘：run 目录或部署名（默认取该部署最新一次 run）")
+    rv.add_argument("target")
+    add_dep_arg(rv)
+    rv.set_defaults(func=_cmd_review)
     return p
 
 

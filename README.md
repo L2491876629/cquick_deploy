@@ -21,15 +21,16 @@ git submodule update --init --recursive    # 首次 clone 后拉上游（钉 com
 
 ```text
 cqd assets  [--robot k1] [--deployment <名>]      # 本次命中的机器人资产（部署覆盖 > 库内默认）
-cqd register --name <部署名> --onnx <权重> --contract <契约.json>   # 注册一个部署（P2）
-cqd list                                          # 列出 deployments/
-cqd check <部署名>                                 # 静态契约闸（P2）
-cqd sim   <部署名> [--cmd "1.2,0,0" | --timeline t.csv] [--headless --duration 10 --video out.mp4]   # P4
-cqd real  <部署名> ...                             # 真机（需 Linux + ROS2），P5
-cqd review <run目录>                               # 日志 → summary + 图（P4）
+cqd register --name <部署名> --onnx <权重> --contract <契约.json> [--from-run DIR] [--preset cquick_mjlab_k1]
+cqd list                                          # 列出 deployments/（含 runs 数）
+cqd check <部署名>                                 # 静态契约闸 A1–A11
+cqd sim   <部署名> [--cmd "1.2,0,0" | --timeline t.csv] [--duration 10]
+                  [--viewer | --pace realtime] [--interactive] [--video|--no-video] [--label L]
+cqd review <部署名|run目录>                        # journal → summary.json/csv/png
+cqd real  <部署名>                                 # 真机（Linux + ROS2 + SDK）
 ```
 
-不想激活 venv 时：`uv run cqd ...`，或直接 `.venv\Scripts\cqd.exe ...`。
+不想激活 venv 时：`uv run cqd ...`，或直接 `.venv\Scripts\cqd.exe ...`。详见 `docs/cli.md`。
 
 ## 目录
 
@@ -48,4 +49,7 @@ cquick_deploy/                  ← git 仓库根
 
 - P1（✅）：仓库骨架、上游 submodule（563e7c3）、K1 资产、垫片、`cqd assets`、pytest
 - P2（✅）：契约层（v3 adapter + ObsBuilder）、`robots/k1.py`、`cqd register/list/check`、`deployments/amp-b5500-20261221/`（check A1–A11 全 PASS）
-- 下一步 P3：与训练侧对拍 · P4：sim2sim 壳 + journal + review · P5/P6：真机壳 + 分级放行
+- P3（✅）：闸 B 对拍（ONNX↔训练 actor 3.3e-6；ObsBuilder↔训练源码复刻 0.0）
+- P4（✅）：sim2sim 壳（窗口/无窗口/离屏/录像/探针）、指令源（固定/时间线/交互）、守卫、50 Hz journal、review；闸 C 全过（无摔倒）
+- P5（代码就绪）：`cqd real` 真机壳（上游 Portal 子类 + journal + 守卫 + stop_mode）；尚未上机
+- 下一步：P6 真机分级放行（D0–D4）
