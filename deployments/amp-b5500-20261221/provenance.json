@@ -18,6 +18,7 @@
   },
   "preset": "cquick_mjlab_k1",
   "from_run": {
+    "origin_wsl": "/home/ros2/cquick_mjlab/logs/rsl_rl/k1_amp_walk/2026-12-21_11-20-41_o4_q02_v250_t10",
     "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage",
     "params_copied": [
       "metadata.json",

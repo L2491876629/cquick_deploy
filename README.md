@@ -46,6 +46,6 @@ cquick_deploy/                  ← git 仓库根
 
 ## 状态
 
-- P1（已完成）：仓库骨架、上游 submodule、K1 资产、垫片、`cqd assets`、pytest
-- P2：契约层 + 注册 + `cqd check`
-- P3：与训练侧对拍 · P4：sim2sim 壳 + journal + review · P5/P6：真机壳 + 分级放行
+- P1（✅）：仓库骨架、上游 submodule（563e7c3）、K1 资产、垫片、`cqd assets`、pytest
+- P2（✅）：契约层（v3 adapter + ObsBuilder）、`robots/k1.py`、`cqd register/list/check`、`deployments/amp-b5500-20261221/`（check A1–A11 全 PASS）
+- 下一步 P3：与训练侧对拍 · P4：sim2sim 壳 + journal + review · P5/P6：真机壳 + 分级放行
