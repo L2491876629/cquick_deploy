@@ -26,6 +26,7 @@ def run_real(
     use_sim_time: bool = False,
     manifest_extra: dict | None = None,
     sdk_net: str = "127.0.0.1",
+    hybrid: bool = False,
 ) -> int:
     if platform.system() != "Linux":
         raise RuntimeError(
@@ -67,6 +68,7 @@ def run_real(
     run_dir.mkdir(parents=True, exist_ok=True)
     manifest = make_manifest(dep, mode="real", label=run_dir.name, extra={
         "stop_mode": stop_mode,
+        "hybrid": hybrid,
         "use_sim_time": use_sim_time,
         "note": "真机：手柄优先 / 键盘 x=进kCustom r=起策略 w/s a/d q/e space=停；日志 50Hz",
         **(manifest_extra or {}),
@@ -175,7 +177,21 @@ def run_real(
         RealController(cfg_, portal_, opts_).run()
         portal_.logger.info("Inference process stopped.")
 
-    print(f"[real] deployment={dep.name}  stop_mode={stop_mode}  run_dir={run_dir}")
+    if hybrid:
+        # 键盘单键 + 终端数字行命令共用 stdin（替代上游只能读单键的 RemoteControlService）；
+        # Portal.__init__ 里的 RemoteControlService() 工厂会被替换成 RealHybridControl。
+        from .real_control import RealHybridControl
+
+        env = dep.envelope
+        def _make_hybrid():
+            return RealHybridControl(
+                vx_max=max(abs(env["vx"][0]), abs(env["vx"][1])),
+                vy_max=max(abs(env["vy"][0]), abs(env["vy"][1])),
+                wz_max=max(abs(env["wz"][0]), abs(env["wz"][1])),
+            )
+        rc.RemoteControlService = _make_hybrid
+
+    print(f"[real] deployment={dep.name}  stop_mode={stop_mode}  run_dir={run_dir}  hybrid={hybrid}")
     print("[real] ⚠️ 吊架/软垫/急停在位、一人在旁；进 kCustom 后按 r 才起策略，space 归零，Ctrl+C 退出")
     with RealPortal(cfg, opts) as portal:
         portal.run()

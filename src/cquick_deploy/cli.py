@@ -175,7 +175,7 @@ def _cmd_real(args: argparse.Namespace) -> int:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     label = args.label or "run"
     run_dir = Path(args.run_dir) if args.run_dir else dep.dir / "runs" / f"{stamp}_real_{label}"
-    return run_real(dep, run_dir, use_sim_time=bool(args.use_sim_time), sdk_net=str(args.net))
+    return run_real(dep, run_dir, use_sim_time=bool(args.use_sim_time), sdk_net=str(args.net), hybrid=bool(args.interactive))
 
 
 def _latest_run(deployment_dir: Path) -> Path:
@@ -269,6 +269,8 @@ def build_parser() -> argparse.ArgumentParser:
     rl.add_argument("--run-dir", default=None)
     rl.add_argument("--use-sim-time", action="store_true", help="用计数时钟（无真实机器人时调试用）")
     rl.add_argument("--net", default="127.0.0.1", help="SDK ChannelFactory 网络接口；板载跑用默认 127.0.0.1")
+    rl.add_argument("--keys", action="store_true", help="键盘单键（真机默认即键盘；保留此开关与 sim 对齐）")
+    rl.add_argument("--interactive", action="store_true", help="混合：键盘单键 + 终端速度行命令（vx vy wz 回车 / 0 回车 / space 归零）")
     add_dep_arg(rl)
     rl.set_defaults(func=_cmd_real)
 
