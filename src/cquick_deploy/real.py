@@ -25,6 +25,7 @@ def run_real(
     *,
     use_sim_time: bool = False,
     manifest_extra: dict | None = None,
+    sdk_net: str = "127.0.0.1",
 ) -> int:
     if platform.system() != "Linux":
         raise RuntimeError(
@@ -48,7 +49,11 @@ def run_real(
     rc = import_upstream("booster_deploy.controllers.booster_robot_controller")
     Portal = rc.BoosterRobotPortal
     UpCtrl = rc.BoosterRobotController
-    from booster_robotics_sdk_python import RobotMode
+    from booster_robotics_sdk_python import ChannelFactory, RobotMode
+
+    # 上游 SDK 要求：B1LocoClient.Init() 前必须先初始化 ChannelFactory（板载默认走回环 127.0.0.1）；
+    # 缺这一步时 B1LocoClient 的 rt/LocoApiTopic 无匹配端点，ChangeMode 会报 API call failed code=100。
+    ChannelFactory.Instance().Init(0, sdk_net)
 
     cfg = build_controller_cfg(dep)
     stop_mode = str(dep.guard_cfg.get("stop_mode", "walking"))
