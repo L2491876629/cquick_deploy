@@ -280,7 +280,9 @@ class HybridSource(CommandSource):
       行命令 `q` 退出，查看器里 `q` 仍是左转（不冲突）。
     """
 
-    HELP = "输入 `vx vy wz`（如 1.2 0 0）回车覆盖当前指令；`stop` 归零；`q` 退出；`?` 帮助；键盘 w/s a/d q/e space 始终可用"
+    HELP = ("速度指令格式：`vx vy wz` 回车（单位 m/s, m/s, rad/s；如 `1.2 0 0` 前进1.2、`0 0.3 0` 左移0.3、"
+            "`0 0 0.5` 左转0.5、`1.0 0 -0.4` 前进1.0+右转0.4）；`stop`/`0` 归零；`q` 退出；`?` 帮助；"
+            "有效范围 vx -0.5~2.75、vy -0.5~0.5、wz -1~1（超出策略侧钳住）；键盘 w/s a/d q/e space 始终可用")
 
     def __init__(self, *, vx_max: float, vy_max: float, wz_max: float, initial=(0.0, 0.0, 0.0),
                  console_keys: bool = False, start_line_thread: bool = True) -> None:
