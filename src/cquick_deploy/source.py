@@ -270,6 +270,144 @@ class KeyboardSource(CommandSource):
                 pass
 
 
+class HybridSource(CommandSource):
+    """键盘 + 终端行命令混合源（推荐 `--viewer --keys --interactive`）。
+
+    - 键盘：`feed_key()` 由 MuJoCo 查看器 key_callback 调用（w/s a/d q/e space；窗口聚焦时也可用），
+      或非查看器模式下由控制台 msvcrt/termios 线程调用；
+    - 终端：另一个线程阻塞读 stdin，支持 `vx vy wz` 回车覆盖当前指令、`stop/0` 归零、`?` 帮助、`q/quit` 退出；
+    - 两路共用同一份归一化指令状态，互不覆盖监听线程：行命令设绝对指令，键盘在绝对指令上按 10% 步进加减；
+      行命令 `q` 退出，查看器里 `q` 仍是左转（不冲突）。
+    """
+
+    HELP = "输入 `vx vy wz`（如 1.2 0 0）回车覆盖当前指令；`stop` 归零；`q` 退出；`?` 帮助；键盘 w/s a/d q/e space 始终可用"
+
+    def __init__(self, *, vx_max: float, vy_max: float, wz_max: float, initial=(0.0, 0.0, 0.0),
+                 console_keys: bool = False, start_line_thread: bool = True) -> None:
+        self._max = np.array([float(vx_max), float(vy_max), float(wz_max)], dtype=np.float32)
+        cmd0 = np.asarray(initial, dtype=np.float32).reshape(3)
+        self._norm = np.clip(cmd0 / np.maximum(self._max, 1e-6), -1.0, 1.0).astype(np.float32)
+        self._cmd = (self._norm * self._max).astype(np.float32)
+        self._lock = threading.Lock()
+        self._stop = False
+        self._quit = False
+        self._is_windows = os.name == "nt"
+        self._old_term = None
+        self._fd = None
+        print(f"[hybrid] {self.HELP}", flush=True)
+        print("[keys] w/s 前进/后退  a/d 左移/右移  q/e 左转/右转  space 归零（点击 MuJoCo 窗口后按键）", flush=True)
+        if console_keys and not self._is_windows:
+            import termios
+            import tty
+            self._fd = sys.stdin.fileno()
+            self._old_term = termios.tcgetattr(self._fd)
+            tty.setcbreak(self._fd)
+        if console_keys:
+            threading.Thread(target=self._console_keys_loop, daemon=True, name="cqd-keys").start()
+        if start_line_thread:
+            threading.Thread(target=self._line_loop, daemon=True, name="cqd-line").start()
+
+    def _set_norm(self, norm) -> np.ndarray:
+        with self._lock:
+            self._norm = np.clip(np.asarray(norm, dtype=np.float32).reshape(3), -1.0, 1.0).astype(np.float32)
+            self._cmd = (self._norm * self._max).astype(np.float32)
+            return self._cmd.copy()
+
+    def feed_key(self, key: str) -> str | None:
+        with self._lock:
+            n = KeyboardSource.apply_norm(self._norm, key)
+            if n is None:
+                return None
+            self._norm = n.astype(np.float32)
+            self._cmd = (self._norm * self._max).astype(np.float32)
+            return f"[keys] vx={self._cmd[0]:+.2f} vy={self._cmd[1]:+.2f} wz={self._cmd[2]:+.2f}"
+
+    def apply_line(self, line: str) -> str | None:
+        s = line.strip()
+        if not s:
+            return None
+        low = s.lower()
+        if low in ("q", "quit", "exit"):
+            self._quit = True
+            return "[line] quit"
+        if low in ("?", "h", "help"):
+            return f"[line] {self.HELP}"
+        if low in ("s", "stop", "zero", "0"):
+            c = self._set_norm(np.zeros(3, dtype=np.float32))
+            return f"[line] cmd -> vx={c[0]:+.2f} vy={c[1]:+.2f} wz={c[2]:+.2f}"
+        parts = s.replace(",", " ").replace(";", " ").split()
+        if len(parts) == 3:
+            try:
+                vals = np.array([float(x) for x in parts], dtype=np.float32)
+            except ValueError:
+                return "[line] 要 3 个数，例如 1.2 0 0；stop 归零；q 退出"
+            c = self._set_norm(vals / np.maximum(self._max, 1e-6))
+            return f"[line] cmd -> vx={c[0]:+.2f} vy={c[1]:+.2f} wz={c[2]:+.2f}"
+        return "[line] 无法识别；输入 `vx vy wz`、`stop`、`q` 或 `?`"
+
+    def _line_loop(self) -> None:
+        while not self._stop:
+            try:
+                line = sys.stdin.readline()
+            except Exception:  # 关闭/非可读 stdin
+                break
+            if line == "":
+                break
+            msg = self.apply_line(line)
+            if msg:
+                print(msg, flush=True)
+            if self._quit:
+                break
+
+    def _console_keys_loop(self) -> None:
+        if self._is_windows:
+            import msvcrt
+            while not self._stop and not self._quit:
+                if msvcrt.kbhit():
+                    ch = msvcrt.getwch()
+                    if ch in ("\x00", "\xe0"):
+                        try:
+                            msvcrt.getwch()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        continue
+                    msg = self.feed_key(ch)
+                    if msg:
+                        print(msg, flush=True)
+                time.sleep(0.01)
+        else:
+            import select as _sel
+            while not self._stop and not self._quit:
+                r, _, _ = _sel.select([sys.stdin], [], [], 0.05)
+                if r:
+                    ch = sys.stdin.read(1)
+                    if ch == "":
+                        break
+                    msg = self.feed_key(ch)
+                    if msg:
+                        print(msg, flush=True)
+
+    @property
+    def quit_requested(self) -> bool:
+        return self._quit
+
+    def at(self, t_s: float) -> np.ndarray:
+        with self._lock:
+            return self._cmd.copy()
+
+    def describe(self) -> str:
+        return "hybrid(keys+line)"
+
+    def close(self) -> None:
+        self._stop = True
+        if (not self._is_windows) and self._old_term is not None:
+            try:
+                import termios
+                termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old_term)
+            except Exception:  # noqa: BLE001
+                pass
+
+
 class InteractiveSource(CommandSource):
     """终端逐行输入（跨平台）。初始指令可给；线程阻塞在 stdin，主循环 50 Hz 不受阻。"""
 

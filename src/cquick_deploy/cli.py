@@ -95,10 +95,22 @@ def _cmd_sim(args: argparse.Namespace) -> int:
     else:
         label0 = f"vx{cmd[0]:.2f}_vy{cmd[1]:.2f}_wz{cmd[2]:.2f}"
         source = FixedSource(cmd)
-    if args.interactive:
+    if args.keys and args.interactive:
+        from .source import HybridSource
+
+        env = dep.envelope
+        source = HybridSource(
+            vx_max=max(abs(env["vx"][0]), abs(env["vx"][1])),
+            vy_max=max(abs(env["vy"][0]), abs(env["vy"][1])),
+            wz_max=max(abs(env["wz"][0]), abs(env["wz"][1])),
+            initial=cmd,
+            console_keys=not args.viewer,  # 查看器模式只有窗口 key_callback 吃键盘，终端留给行输入
+        )
+        label0 = "keys+line"
+    elif args.interactive:
         source = InteractiveSource(initial=cmd)
         label0 = label0 + "-interactive"
-    if args.keys:
+    elif args.keys:
         from .source import KeyboardSource
 
         env = dep.envelope
@@ -236,7 +248,7 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--duration", type=float, default=10.0, help="仿真时长（秒），默认 10")
     sm.add_argument("--viewer", action="store_true", help="开实时窗口（MuJoCo）")
     sm.add_argument("--pace", choices=("fast", "realtime"), default="fast", help="headless 下 全速(fast)/按墙钟实时(realtime)")
-    sm.add_argument("--interactive", action="store_true", help='交互终端：敲 "1.2 0 0" 回车生效（自动 realtime）')
+    sm.add_argument("--interactive", action="store_true", help='交互终端：敲 "1.2 0 0" 回车生效（自动 realtime）；可与 --keys 同用（混合源，需 --viewer 时窗口键盘+终端行命令）')
     sm.add_argument("--keys", action="store_true", help="单键键盘（不用回车，和真机同一套键）：w/s 前后、a/d 左右、q/e 左右转、space 归零；自动 realtime")
     sm.add_argument("--joystick", action="store_true", help="手柄（pygame，需 uv sync --extra joystick）：左摇杆前后/左右、右摇杆横转向、A=归零；自动 realtime")
     sm.add_argument("--joy-deadzone", type=float, default=0.1)
