@@ -1,0 +1,212 @@
+{
+  "raw_metadata": {
+    "contract": "k1_amp_walk_v3",
+    "action_names": [
+      "Left_Shoulder_Pitch",
+      "Left_Shoulder_Roll",
+      "Left_Elbow_Pitch",
+      "Left_Elbow_Yaw",
+      "Right_Shoulder_Pitch",
+      "Right_Shoulder_Roll",
+      "Right_Elbow_Pitch",
+      "Right_Elbow_Yaw",
+      "Left_Hip_Pitch",
+      "Left_Hip_Roll",
+      "Left_Hip_Yaw",
+      "Left_Knee_Pitch",
+      "Left_Ankle_Pitch",
+      "Left_Ankle_Roll",
+      "Right_Hip_Pitch",
+      "Right_Hip_Roll",
+      "Right_Hip_Yaw",
+      "Right_Knee_Pitch",
+      "Right_Ankle_Pitch",
+      "Right_Ankle_Roll"
+    ],
+    "action_scale": [
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.3499999940395355,
+      0.21250000596046448,
+      0.23749999701976776,
+      0.11968749761581421,
+      0.3499999940395355,
+      0.1914999932050705,
+      0.1914999932050705,
+      0.21250000596046448,
+      0.23749999701976776,
+      0.11968749761581421,
+      0.3499999940395355,
+      0.1914999932050705,
+      0.1914999932050705
+    ],
+    "default_joint_pos": [
+      0.0,
+      -1.399999976158142,
+      0.0,
+      -0.4000000059604645,
+      0.0,
+      1.399999976158142,
+      0.0,
+      0.4000000059604645,
+      -0.4000000059604645,
+      0.0,
+      0.0,
+      0.800000011920929,
+      -0.4000000059604645,
+      0.0,
+      -0.4000000059604645,
+      0.0,
+      0.0,
+      0.800000011920929,
+      -0.4000000059604645,
+      0.0
+    ],
+    "observation_names": [
+      "frame_0[46]",
+      "frame_1[46]",
+      "frame_2[46]",
+      "frame_3[46]",
+      "frame_4[46]",
+      "frame_5[46]",
+      "frame_6[46]",
+      "frame_7[46]",
+      "frame_8[46]",
+      "frame_9[46]",
+      "twist[3]",
+      "joint_speed[20]"
+    ],
+    "action_range": null,
+    "excluded_joint_names": [
+      "Head_Yaw",
+      "Head_Pitch"
+    ],
+    "notes": {
+      "frame": "oldest first: gravity 3, gyro 3, q-default 20, previous raw action * scale 20 (no clip; simulation only)",
+      "speed": "dq*0.1",
+      "period": "0.02 s",
+      "command": "vx vy yaw_rate"
+    },
+    "action_dim": 20,
+    "observation_dim": 483
+  },
+  "normalized": {
+    "schema": "cquick_deploy.contract/v1",
+    "name": "k1_amp_walk_v3",
+    "period_s": 0.02,
+    "robot": "k1",
+    "observation": {
+      "recipe": "frame_history_v1",
+      "obs_dim": 483,
+      "history": 10,
+      "history_init": "backfill_first",
+      "frame": [
+        {
+          "field": "projected_gravity_b",
+          "dim": 3
+        },
+        {
+          "field": "gyro_b",
+          "dim": 3
+        },
+        {
+          "field": "joint_pos_minus_default",
+          "dim": 20
+        },
+        {
+          "field": "prev_action_scaled",
+          "dim": 20
+        }
+      ],
+      "tail": [
+        {
+          "field": "command_twist",
+          "dim": 3
+        },
+        {
+          "field": "joint_vel_scaled",
+          "dim": 20,
+          "scale": 0.1
+        }
+      ]
+    },
+    "action": {
+      "names": [
+        "Left_Shoulder_Pitch",
+        "Left_Shoulder_Roll",
+        "Left_Elbow_Pitch",
+        "Left_Elbow_Yaw",
+        "Right_Shoulder_Pitch",
+        "Right_Shoulder_Roll",
+        "Right_Elbow_Pitch",
+        "Right_Elbow_Yaw",
+        "Left_Hip_Pitch",
+        "Left_Hip_Roll",
+        "Left_Hip_Yaw",
+        "Left_Knee_Pitch",
+        "Left_Ankle_Pitch",
+        "Left_Ankle_Roll",
+        "Right_Hip_Pitch",
+        "Right_Hip_Roll",
+        "Right_Hip_Yaw",
+        "Right_Knee_Pitch",
+        "Right_Ankle_Pitch",
+        "Right_Ankle_Roll"
+      ],
+      "scale": [
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355,
+        0.3499999940395355,
+        0.21250000596046448,
+        0.23749999701976776,
+        0.11968749761581421,
+        0.3499999940395355,
+        0.1914999932050705,
+        0.1914999932050705,
+        0.21250000596046448,
+        0.23749999701976776,
+        0.11968749761581421,
+        0.3499999940395355,
+        0.1914999932050705,
+        0.1914999932050705
+      ],
+      "default_joint_pos": [
+        0.0,
+        -1.399999976158142,
+        0.0,
+        -0.4000000059604645,
+        0.0,
+        1.399999976158142,
+        0.0,
+        0.4000000059604645,
+        -0.4000000059604645,
+        0.0,
+        0.0,
+        0.800000011920929,
+        -0.4000000059604645,
+        0.0,
+        -0.4000000059604645,
+        0.0,
+        0.0,
+        0.800000011920929,
+        -0.4000000059604645,
+        0.0
+      ],
+      "clip": null
+    },
+    "excluded_joint_names": [
+      "Head_Yaw",
+      "Head_Pitch"
+    ]
+  }
+}

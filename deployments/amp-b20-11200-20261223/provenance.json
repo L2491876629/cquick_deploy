@@ -1,0 +1,30 @@
+{
+  "deployment": "amp-b20-11200-20261223",
+  "created_at": "2026-12-23T17:19:37+08:00",
+  "contract": {
+    "name": "k1_amp_walk_v3",
+    "adapter": "normalize_metadata"
+  },
+  "source": {
+    "onnx": {
+      "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage_b20\\model_11200.onnx",
+      "sha256": "b753aaba2e6bb70a8657020ab647fab4294cc8c18b5da1963657a13ac7963dc3",
+      "bytes": 1664823
+    },
+    "contract": {
+      "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage_b20\\params\\metadata.json",
+      "sha256": "f96deea91b9d9a06d72aa514f66708dda1a7d5157bd14b008e6bd17db5aeb5d1"
+    }
+  },
+  "preset": "cquick_mjlab_k1",
+  "from_run": {
+    "path": "D:\\K1机器人项目\\K1部署框架\\cquick_deploy\\deployments\\_stage_b20",
+    "params_copied": [
+      "metadata.json",
+      "summary.json",
+      "parent.json",
+      "train_config.json"
+    ],
+    "origin_wsl": "/home/ros2/cquick_mjlab/logs/rsl_rl/k1_amp_walk/2026-12-23_11-39-21_o4_b20_stop_hold"
+  }
+}

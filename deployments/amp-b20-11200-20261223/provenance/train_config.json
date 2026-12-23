@@ -1,0 +1,329 @@
+{
+  "_meta": {
+    "what": "本轮训练实际生效的参数（命令行覆盖之后）；字段与参数表一一对应，值不是表里的值",
+    "table": "/home/ros2/cquick_mjlab/configs/k1_amp_walk/train_config.yaml",
+    "stage": "S2c",
+    "note": "omni4 experts, reset from run2_subject1_05 or stand, 50 Hz",
+    "cli_overrides": [],
+    "missing_in_cfg": [],
+    "table_changes": [
+      "env.scene.num_envs: 1 → 1024",
+      "env.events.domain.params.level: 'off' → 'wide'",
+      "env.commands.twist.stage: 'S1a' → 'S2c'",
+      "env.commands.twist.cruise_range: (4.0, 6.0) → (3.0, 5.0)",
+      "env.commands.twist.progress_enabled: False → True",
+      "env.rewards.track_angular_velocity.weight: 0.8 → 1.5",
+      "env.rewards.body_ang_vel.weight: -0.01 → 0.0",
+      "env.rewards.angular_momentum.weight: -0.005 → 0.0",
+      "env.rewards.action_rate_l2.weight: -0.1 → -0.2",
+      "env.rewards.air_time.weight: 0.1 → 0.0",
+      "env.rewards.foot_clearance.weight: -2.0 → 0.0",
+      "env.rewards.foot_swing_height.weight: -0.25 → 0.0",
+      "env.rewards.soft_landing.weight: -0.001 → 0.0",
+      "env.rewards.upper_body_posture.weight: -0.1 → 0.0",
+      "env.rewards.standing_pose_l1.weight: 0.0 → -0.5",
+      "env.rewards.gait_guidance.weight: 0.0 → 2.0",
+      "env.rewards.heading_hold.weight: 0.0 → -0.15",
+      "env.rewards.arm_center.weight: 0.0 → -0.1",
+      "env.rewards.shoulder_out.weight: 0.0 → -0.15",
+      "env.rewards.elbow_backward.weight: 0.0 → -0.2",
+      "env.rewards.elbow_backward.params.allowance_deg: 10.0 → 5.0",
+      "env.rewards.turn_window.weight: 0.0 → -1.0",
+      "env.rewards.startup_backtilt.weight: 0.0 → -0.5",
+      "agent.resume: False → True",
+      "agent.load_run: '.*' → '^2026-12-23_01-44-31_o4_b18_gate_arm$'",
+      "agent.load_checkpoint: 'model_.*.pt' → '^model_10900[.]pt$'",
+      "agent.max_iterations: 30000 → 1001",
+      "agent.logger: 'wandb' → 'tensorboard'",
+      "agent.upload_model: True → False",
+      "agent.algorithm.learning_rate: 0.001 → 0.0003"
+    ],
+    "same_as_default": 117
+  },
+  "env": {
+    "scene": {
+      "num_envs": 1024
+    },
+    "episode_length_s": 20.0,
+    "events": {
+      "domain": {
+        "params": {
+          "level": "wide",
+          "mass_pct": [
+            2.0,
+            5.0,
+            8.0
+          ],
+          "friction_pct": [
+            5.0,
+            12.0,
+            20.0
+          ],
+          "push_n": [
+            4.0,
+            10.0,
+            18.0
+          ],
+          "duration_s": [
+            0.08,
+            0.12
+          ],
+          "gap_s": [
+            3.0,
+            5.0
+          ]
+        }
+      },
+      "reset_robot_from_motion": {
+        "params": {
+          "standing_fraction": 0.5
+        }
+      }
+    },
+    "commands": {
+      "twist": {
+        "stage": "S2c",
+        "ceilings": [
+          1.2,
+          1.75,
+          2.0,
+          2.25,
+          2.5
+        ],
+        "start_range": [
+          3.0,
+          5.0
+        ],
+        "cruise_range": [
+          3.0,
+          5.0
+        ],
+        "zero_range": [
+          2.0,
+          3.0
+        ],
+        "restart_s": 3.0,
+        "brake_fraction": 0.4,
+        "slow_brakes": [
+          1.2,
+          1.75
+        ],
+        "fast_brakes": [
+          2.0,
+          2.25,
+          2.5
+        ],
+        "mix": [
+          0.072,
+          0.162,
+          0.18,
+          0.072,
+          0.09,
+          0.045,
+          0.063,
+          0.108,
+          0.108,
+          0.1
+        ],
+        "plateau_fraction": 0.4,
+        "backward": 0.5,
+        "lateral": 0.5,
+        "yaw": 1.0,
+        "curve_min_speed": 0.35,
+        "walk_curve_max_yaw": 0.6,
+        "run_curve_max_yaw": 0.5,
+        "progress_enabled": true,
+        "progress_epsilon": 0.05,
+        "progress_min": 0.03,
+        "progress_ratio": 0.5,
+        "progress_steps": 10,
+        "max_forward_speed": null
+      }
+    },
+    "rewards": {
+      "track_linear_velocity": {
+        "weight": 3.0,
+        "params": {
+          "width": 0.35,
+          "reach": 3.0
+        }
+      },
+      "track_angular_velocity": {
+        "weight": 1.5
+      },
+      "upright": {
+        "weight": 0.5
+      },
+      "body_ang_vel": 0.0,
+      "angular_momentum": 0.0,
+      "dof_pos_limits": -1.0,
+      "action_rate_l2": -0.2,
+      "air_time": 0.0,
+      "foot_clearance": 0.0,
+      "foot_swing_height": 0.0,
+      "foot_slip": -0.2,
+      "soft_landing": 0.0,
+      "self_collisions": -1.0,
+      "upper_body_posture": 0.0,
+      "standing_pose_l1": -0.5,
+      "failure": -100.0,
+      "gait_guidance": {
+        "weight": 2.0,
+        "params": {
+          "distance_m": 0.2,
+          "swing_share": 0.25,
+          "unload": 0.05,
+          "reload": 0.15,
+          "support": 0.3,
+          "confirm_steps": 2,
+          "slip_sigma_m": 0.05,
+          "tilt_full_deg": 20.0,
+          "tilt_zero_deg": 45.0,
+          "min_advance_m": 0.01
+        }
+      },
+      "heading_hold": {
+        "weight": -0.15,
+        "params": {
+          "scale_rad": 0.15,
+          "window_steps": 10,
+          "min_vx": 0.05,
+          "vy_eps": 1e-06,
+          "wz_eps": 1e-06
+        }
+      },
+      "arm_center": {
+        "weight": -0.1,
+        "params": {
+          "window_steps": 10,
+          "allowance_m": 0.05,
+          "scale_m": 0.1,
+          "delay_s": 0.5,
+          "ramp_s": 0.5,
+          "min_vx": 0.2,
+          "vy_eps": 1e-06,
+          "wz_eps": 1e-06
+        }
+      },
+      "shoulder_out": {
+        "weight": -0.15,
+        "params": {
+          "free_deg": 40.0,
+          "scale_deg": 20.0
+        }
+      },
+      "elbow_backward": {
+        "weight": -0.2,
+        "params": {
+          "allowance_deg": 5.0,
+          "scale_deg": 20.0
+        }
+      },
+      "turn_window": {
+        "weight": -1.0,
+        "params": {
+          "window_steps": 20
+        }
+      },
+      "turn_step": {
+        "weight": 0.0,
+        "params": {
+          "progress_rad": 0.12,
+          "min_progress_rad": 0.01,
+          "swing_share": 0.5,
+          "unload": 0.05,
+          "reload": 0.15,
+          "support": 0.3,
+          "confirm_steps": 2,
+          "tilt_full_deg": 20.0,
+          "tilt_zero_deg": 45.0,
+          "min_yaw_rate": 0.05
+        }
+      },
+      "turn_foot_align": {
+        "weight": 0.0,
+        "params": {
+          "support": 0.3
+        }
+      },
+      "turn_feet_distance": {
+        "weight": 0.0,
+        "params": {
+          "min_distance": 0.18
+        }
+      },
+      "turn_stance_twist": {
+        "weight": 0.0,
+        "params": {
+          "support": 0.3
+        }
+      },
+      "turn_step_v2": {
+        "weight": 0.0,
+        "params": {
+          "progress_rad": 0.12,
+          "min_progress_rad": 0.01,
+          "unload": 0.05,
+          "reload": 0.15,
+          "support": 0.3,
+          "confirm_steps": 2,
+          "tilt_full_deg": 20.0,
+          "tilt_zero_deg": 45.0,
+          "min_yaw_rate": 0.05,
+          "min_clearance_m": 0.04,
+          "min_swing_steps": 2,
+          "target_height": 0.06
+        }
+      },
+      "turn_swing_height": {
+        "weight": 0.0,
+        "params": {
+          "target_height": 0.06
+        }
+      },
+      "startup_backtilt": {
+        "weight": -0.5,
+        "params": {
+          "vx_min": 0.15,
+          "speed_max": 0.4,
+          "window_steps": 25,
+          "deadband_deg": 10.0,
+          "scale_deg": 10.0
+        }
+      }
+    }
+  },
+  "agent": {
+    "resume": true,
+    "load_run": "^2026-12-23_01-44-31_o4_b18_gate_arm$",
+    "load_checkpoint": "^model_10900[.]pt$",
+    "seed": 42,
+    "experiment_name": "k1_amp_walk",
+    "max_iterations": 1001,
+    "save_interval": 50,
+    "num_steps_per_env": 24,
+    "logger": "tensorboard",
+    "upload_model": false,
+    "style_reward_weight": 0.3,
+    "algorithm": {
+      "learning_rate": 0.0003,
+      "num_mini_batches": 4,
+      "schedule": "adaptive",
+      "desired_kl": 0.01,
+      "entropy_coef": 0.01,
+      "clip_param": 0.2,
+      "gamma": 0.99,
+      "lam": 0.95,
+      "num_learning_epochs": 5,
+      "value_loss_coef": 1.0,
+      "use_clipped_value_loss": true,
+      "max_grad_norm": 1.0,
+      "normalize_advantage_per_mini_batch": false
+    },
+    "actor": {
+      "distribution_cfg": {
+        "init_std": 1.0
+      }
+    }
+  }
+}
