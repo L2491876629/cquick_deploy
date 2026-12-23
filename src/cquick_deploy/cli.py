@@ -170,7 +170,9 @@ def _latest_run(deployment_dir: Path) -> Path:
     runs = sorted(p for p in (deployment_dir / "runs").glob("*") if p.is_dir()) if (deployment_dir / "runs").is_dir() else []
     if not runs:
         raise SystemExit(f"{deployment_dir} 下还没有 runs")
-    return runs[-1]
+    # 优先取最近一个已落 journal 的 run，避免刚好在跑/刚创建 manifest 的目录导致 review 失败
+    complete = [p for p in runs if any(p.glob("journal_*.npz"))]
+    return complete[-1] if complete else runs[-1]
 
 
 def _cmd_review(args: argparse.Namespace) -> int:
