@@ -214,6 +214,10 @@ class KeyboardSource(CommandSource):
             self._cmd = (self._norm * self._max).astype(np.float32)
             return f"[keys] vx={self._cmd[0]:+.2f} vy={self._cmd[1]:+.2f} wz={self._cmd[2]:+.2f}"
 
+    def feed_key(self, key: str) -> str | None:
+        """供 MuJoCo 查看器按键回调调用（窗口聚焦时也能驱动策略）；返回与终端按键相同的提示。"""
+        return self._apply(key)
+
     def _loop(self) -> None:
         if self._is_windows:
             import msvcrt

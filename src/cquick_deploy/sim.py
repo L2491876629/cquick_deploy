@@ -179,7 +179,16 @@ def run_sim(
         return "duration"
 
     if viewer:
-        with mujoco.viewer.launch_passive(ctrl.mj_model, ctrl.mj_data) as vw:
+        # --keys：把 MuJoCo 窗口里的按键也接到 KeyboardSource；同时传 key_callback 会屏蔽查看器自带快捷键
+        # （否则按 S 会关掉查看器 = 用户看到的“一按就闪退”）。
+        key_cb = None
+        if hasattr(source, "feed_key"):
+            def key_cb(key: int) -> None:  # GLFW key code -> ASCII（w/a/s/d/q/e/space 等）
+                if 32 <= key <= 126:
+                    msg = source.feed_key(chr(key))
+                    if msg:
+                        print(msg)
+        with mujoco.viewer.launch_passive(ctrl.mj_model, ctrl.mj_data, key_callback=key_cb) as vw:
             vw.cam.elevation = -18.0
             stop_reason = loop(vw)
     else:
